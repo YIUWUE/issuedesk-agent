@@ -1,0 +1,150 @@
+{
+  "29491": {
+    "terms": [
+      "intersphinx",
+      "definition"
+    ],
+    "ids": [
+      29337
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-07-15T11%3A47%3A44Z+intersphinx+definition&type=issues",
+    "at": "2026-12-04T01:36:40.851055+00:00"
+  },
+  "32072": {
+    "terms": [
+      "logisticregressioncv",
+      "intercept"
+    ],
+    "ids": [
+      15389,
+      31624,
+      26505
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2025-09-01T14%3A09%3A05Z+logisticregressioncv+intercept&type=issues",
+    "at": "2026-12-04T01:36:48.717578+00:00"
+  },
+  "28178": {
+    "terms": [
+      "logisticregressioncv"
+    ],
+    "ids": [
+      26050,
+      21504,
+      16398
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-01-18T18%3A36%3A29Z+logisticregressioncv&type=issues",
+    "at": "2026-12-04T01:36:56.491769+00:00"
+  },
+  "30852": {
+    "terms": [
+      "randomized",
+      "progress"
+    ],
+    "ids": [],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2025-02-18T16%3A52%3A30Z+randomized+progress&type=issues",
+    "at": "2026-12-04T01:37:04.030755+00:00"
+  },
+  "30624": {
+    "terms": [
+      "linearregression",
+      "inconsistency"
+    ],
+    "ids": [
+      27256,
+      13473,
+      3137
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2025-01-11T09%3A12%3A56Z+linearregression+inconsistency&type=issues",
+    "at": "2026-12-04T01:37:11.702027+00:00"
+  },
+  "30655": {
+    "terms": [
+      "sklearn_tags__",
+      "super"
+    ],
+    "ids": [],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2025-01-16T14%3A38%3A03Z+sklearn_tags__+super&type=issues",
+    "at": "2026-12-04T01:37:19.248670+00:00"
+  },
+  "29248": {
+    "terms": [
+      "elasticnetcv",
+      "weights"
+    ],
+    "ids": [
+      16298,
+      3702,
+      11673
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-06-13T15%3A35%3A23Z+elasticnetcv+weights&type=issues",
+    "at": "2026-12-04T01:37:27.008789+00:00"
+  },
+  "30072": {
+    "terms": [
+      "progress",
+      "tqdm"
+    ],
+    "ids": [
+      27592,
+      24524,
+      26532
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-10-15T07%3A15%3A27Z+progress+tqdm&type=issues",
+    "at": "2026-12-04T01:37:34.744185+00:00"
+  },
+  "29061": {
+    "terms": [
+      "tunedthresholdclassifiercv",
+      "metrics"
+    ],
+    "ids": [
+      28941,
+      29019
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-05-21T08%3A23%3A42Z+tunedthresholdclassifiercv+metrics&type=issues",
+    "at": "2026-12-04T01:37:42.413706+00:00"
+  },
+  "29604": {
+    "terms": [
+      "selector",
+      "mrmr"
+    ],
+    "ids": [],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-08-01T11%3A00%3A55Z+selector+mrmr&type=issues",
+    "at": "2026-12-04T01:37:49.957494+00:00"
+  },
+  "29271": {
+    "terms": [
+      "fetch_20newsgroups",
+      "browser"
+    ],
+    "ids": [],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-06-14T21%3A52%3A58Z+fetch_20newsgroups+browser&type=issues",
+    "at": "2026-12-04T01:37:57.492376+00:00"
+  },
+  "29127": {
+    "terms": [
+      "kernel",
+      "crash"
+    ],
+    "ids": [
+      26222,
+      28139,
+      26244
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-05-28T07%3A34%3A26Z+kernel+crash&type=issues",
+    "at": "2026-12-04T01:38:05.208542+00:00"
+  },
+  "28887": {
+    "terms": [
+      "extratreesregressor"
+    ],
+    "ids": [
+      17234,
+      21490,
+      9626
+    ],
+    "url": "https://github.com/search?q=repo%3Ascikit-learn%2Fscikit-learn+is%3Aissue+in%3Atitle%2Cbody+created%3A%3C2024-04-25T12%3A31%3A38Z+extratreesregressor&type=issues",
+    "at": "2026-12-04T01:38:12.987780+00:00"
+  }
+}

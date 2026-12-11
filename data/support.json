@@ -1,0 +1,153 @@
+{
+  "name": "蓉城时光印",
+  "repo": "YIUWUE/rongcheng-time-print",
+  "tickets": [
+    {
+      "title": "拍照后一直等待，AI 图片生成超时",
+      "body": "展厅 A 的相机预览和拍照都正常。点击“使用照片生成”后等待约四分钟，提示网络连接失败或超时，没有进入报纸预览。今天上午同一台终端曾成功生成。",
+      "logs": "09:31:02 INFO camera frame captured\n09:31:04 INFO Seedream POST /images/generations request_id=demo-a17\n09:35:04 ERROR generation failed TimeoutError: read timed out elapsed=240s request_id=demo-a17\n09:35:04 WARN AI 服务网络连接失败或超时，请检查网络后重试。"
+    },
+    {
+      "title": "更换运行账户后生图返回 401",
+      "body": "展厅 B 改用新的 Windows 账户启动程序后，每次确认照片都立即报 AI 服务认证失败。网络可以正常访问其他站点。",
+      "logs": "10:02:20 INFO Seedream POST /images/generations\n10:02:21 ERROR HTTP 401 Unauthorized request_id=demo-b04\n10:02:21 ERROR generation failed RuntimeError: AI 服务认证失败，请检查 HUOSHAN_API_KEY 和模型权限。"
+    },
+    {
+      "title": "进入拍照页黑屏，未找到摄像头",
+      "body": "移动展位并重新接线后，风格选择正常，进入拍照页没有预览，无法开始拍摄。请协助判断需要检查设备还是生图接口。",
+      "logs": "11:10:41 INFO camera start requested\n11:10:41 WARN QMediaDevices.videoInputs=0\n11:10:41 ERROR 未找到摄像头，请连接设备后重试。"
+    },
+    {
+      "title": "报纸预览正常，打印提交结果未知",
+      "body": "访客点击打印后暂时没有出纸，界面显示提交结果尚未确认，打印按钮处于锁定状态。能否直接再提交一次？",
+      "logs": "13:07:12 INFO print queue submit copies=1 job=demo-p08\n13:07:42 ERROR PrintWorker subprocess.TimeoutExpired\n13:07:42 WARN 打印提交结果尚未确认，请先检查打印队列，避免重复打印。"
+    },
+    {
+      "title": "点击后界面不动",
+      "body": "现场反馈有时点了按钮没有反应，暂时只有这句话。",
+      "logs": ""
+    },
+    {
+      "title": "历史案例 · Seedream 生成请求读取超时",
+      "body": "展厅 C 拍摄正常，生成请求等待四分钟后失败。网络管理员对照网关与服务端记录确认响应传输中断。",
+      "logs": "14:16:10 ERROR Seedream POST /images/generations TimeoutError: read timed out elapsed=240s",
+      "resolution": {
+        "cause": "该展厅出口链路中断，客户端未收到生成响应。",
+        "fix": "核对请求编号和服务端任务状态，确认没有待取回结果后恢复出口网络，用测试图重试。",
+        "verification": "连续两次测试均返回图片并显示报纸预览，未出现重复任务。",
+        "note": "模拟历史案例。相同超时也可能来自服务端排队，需结合当次请求记录判断。"
+      }
+    },
+    {
+      "title": "历史案例 · 新账户调用生图接口认证失败",
+      "body": "更换 Windows 运行用户后，Seedream 接口持续返回 HTTP 401。",
+      "logs": "15:09:43 ERROR HTTP 401 Unauthorized during image generation",
+      "resolution": {
+        "cause": "新运行账户未继承正确的 HUOSHAN_API_KEY 配置。",
+        "fix": "由管理员在当前运行账户下重新配置有效凭据，核对所选模型权限，重启应用使环境变量生效。",
+        "verification": "测试请求返回成功，应用显示生成预览。工单仅记录鉴权结果。",
+        "note": "模拟历史案例。不要在工单中粘贴凭据原文。"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "kind": "doc",
+      "title": "项目说明 · Seedream 图像生成",
+      "text": "火山方舟 Seedream API：以本次拍摄人像为参考生成主题影像",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L9",
+      "simulated": false
+    },
+    {
+      "kind": "doc",
+      "title": "配置说明 · API 认证与模型权限",
+      "text": "在 Windows 环境变量中设置 `HUOSHAN_API_KEY`。可通过 `HUOSHAN_SEEDREAM_MODEL` 指定已开通的图像模型。",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L29",
+      "simulated": false
+    },
+    {
+      "kind": "doc",
+      "title": "相机说明 · 摄像头预览与格式",
+      "text": "F8 可查看实际格式。预览与截取使用同一视频帧，不做水平镜像。",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L39",
+      "simulated": false
+    },
+    {
+      "kind": "doc",
+      "title": "打印说明 · 提交结果未知时检查打印队列",
+      "text": "提交时立即禁用打印按钮，提交成功后不允许同一作品再次提交；结果未知时保持锁定，请先检查打印队列。",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L51",
+      "simulated": false
+    },
+    {
+      "kind": "code",
+      "title": "services.py · Seedream 生成请求超时设置",
+      "text": "with urllib_request.urlopen(request, context=ssl_context(), timeout=240) as response:",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L67",
+      "simulated": false
+    },
+    {
+      "kind": "code",
+      "title": "services.py · 生成网络异常与 TimeoutError",
+      "text": "except (urllib_error.URLError, TimeoutError) as error:\n            raise RuntimeError(\"AI 服务网络连接失败或超时，请检查网络后重试。\") from error",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L78-L79",
+      "simulated": false
+    },
+    {
+      "kind": "code",
+      "title": "services.py · 图片下载超时设置",
+      "text": "with urllib_request.urlopen(url, context=ssl_context(), timeout=120) as response:",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L93",
+      "simulated": false
+    },
+    {
+      "kind": "code",
+      "title": "services.py · HTTP 401 与 403 认证错误",
+      "text": "if error.code in (401, 403):\n                raise RuntimeError(\"AI 服务认证失败，请检查 HUOSHAN_API_KEY 和模型权限。\") from error",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L75-L76",
+      "simulated": false
+    },
+    {
+      "kind": "code",
+      "title": "camera.py · 摄像头设备枚举为空",
+      "text": "devices = QMediaDevices.videoInputs()\n        if not devices:\n            self.status.emit(\"未找到摄像头，请连接设备后重试。\")",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/camera.py#L47-L49",
+      "simulated": false
+    },
+    {
+      "kind": "code",
+      "title": "services.py · 打印提交超时与未知状态",
+      "text": "except subprocess.TimeoutExpired:\n            self.finished.emit(\"unknown\", \"打印提交结果尚未确认，请先检查打印队列，避免重复打印。\")",
+      "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L158-L159",
+      "simulated": false
+    },
+    {
+      "kind": "doc",
+      "title": "现场手册 · Seedream 生图超时排查",
+      "text": "记录发生时间、请求编号和最后成功阶段。生成请求 read timed out 与图片下载超时要分开核对。若 POST /images/generations 等待约 240 秒后出现 TimeoutError，检查网络与网关记录，并用请求编号查询服务端是否已受理或排队。确认没有可取回结果后再用测试图重试，避免重复计费。验证时确认能进入报纸预览。",
+      "url": "",
+      "simulated": true
+    },
+    {
+      "kind": "doc",
+      "title": "现场手册 · 401 与 403 鉴权排查",
+      "text": "HTTP 401 Unauthorized 时，核对启动账户、凭据有效性和进程是否已读取新配置。HTTP 403 还需排查模型权限。仅记录是否已配置和请求编号。调整后重启应用，确认测试请求成功且预览正常。",
+      "url": "",
+      "simulated": true
+    },
+    {
+      "kind": "doc",
+      "title": "现场手册 · 摄像头无画面",
+      "text": "当 videoInputs=0 或提示未找到摄像头时，先检查连接、供电和系统设备列表，再核对隐私权限与驱动。用系统相机检查预览，关闭占用设备的应用后重新进入拍照页。验证预览、倒计时与拍后确认。",
+      "url": "",
+      "simulated": true
+    },
+    {
+      "kind": "doc",
+      "title": "现场手册 · 打印提交结果未知",
+      "text": "遇到 PrintWorker subprocess.TimeoutExpired，先保留提交锁定，按时间和作业编号检查打印队列、出纸口及设备状态。只有管理员确认任务未提交且没有出纸时，才安排受控补印。核对实际出纸份数并记录处理结果。",
+      "url": "",
+      "simulated": true
+    }
+  ]
+}

@@ -1,0 +1,616 @@
+{
+  "at": "2026-12-05T06:19:34.187460+00:00",
+  "mode": "model",
+  "corpus": 214,
+  "policy": "bounded",
+  "requested": 13,
+  "rows": [
+    {
+      "query": 29491,
+      "title": "Intersphinx duplicate definition warning",
+      "reference": 29337,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/29491#issuecomment-2228320007",
+      "top3": [
+        29337,
+        20629,
+        28003
+      ],
+      "seconds": 35.96,
+      "decision": "duplicate",
+      "target": 29337,
+      "reason": "该问题与标题中的'BUG: Stable docs intersphinx has a duplicate std:term:y'相符，且内容和警告信息一致。",
+      "draft": "Thanks for the report. Could you check whether #29337 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #29337、#20629、#28003"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #29337 · BUG: Stable docs intersphinx has a duplicate std:term:y"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #29337，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 29337,
+          "title": "BUG: Stable docs intersphinx has a duplicate std:term:y",
+          "quote": "WARNING:sphinx.sphinx.util.inventory:inventory <> contains multiple definitions for std:term:y …"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 32072,
+      "title": "LogisticRegressionCV intercept is wrong",
+      "reference": 31859,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/32072#issuecomment-3245388220",
+      "top3": [
+        26401,
+        28178,
+        15389
+      ],
+      "seconds": 52.958,
+      "decision": "duplicate",
+      "target": 26401,
+      "reason": "The issue is about a numpy array error when training LogisticRegressionCV, which is similar to the reported issue.",
+      "draft": "Thanks for the report. Could you check whether #26401 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #26401、#28178、#15389"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #26401 · Numpy Array Error when Training LogisticRegressionCV"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #26401，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 26401,
+          "title": "Numpy Array Error when Training LogisticRegressionCV",
+          "quote": "When I attempt to train LogisticRegressionCV, I get the error: setting an array element with a sequence. The requested array has an inhomogeneous shape after 2 dimensions. The detected shape was (5, 10) + inhomogeneous part."
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 28178,
+      "title": "Exception in LogisticRegressionCV",
+      "reference": 15389,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/28178#issuecomment-3131850005",
+      "top3": [
+        15389,
+        26401,
+        25906
+      ],
+      "seconds": 43.135,
+      "decision": "duplicate",
+      "target": 15389,
+      "reason": "The issue is a duplicate of #15389, which describes the same problem with LogisticRegressionCV and the ValueError related to class distribution in cross-validation folds.",
+      "draft": "Thanks for the report. Could you check whether #15389 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #15389、#26401、#25906"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #15389 · Negative Log Loss metric fails in LogisticRegressionCV when class is unobserved in CV fold"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #15389，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 15389,
+          "title": "Negative Log Loss metric fails in LogisticRegressionCV when class is unobserved in CV fold",
+          "quote": "When LogisticRegressionCV is called on a multi-class dataset with a \"low-data\" class, some CV folds are forced to drop the rare-class entirely.  This propagates through to the `neg-log-loss` metric as an exception:"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 30852,
+      "title": "Add a progress bar to the randomized and grid search",
+      "reference": 7574,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/30852#issuecomment-2710450321",
+      "top3": [
+        30072,
+        26532,
+        25405
+      ],
+      "seconds": 59.227,
+      "decision": "duplicate",
+      "target": 30072,
+      "reason": "The issue describes adding a TQDM progress bar to the .fit method, which is similar to the current issue. The proposed solution is identical.",
+      "draft": "Duplicate of issue 30072. The issue requests adding a TQDM progress bar to the .fit method, which is similar to the current issue. The proposed solution is identical.",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #30072、#26532、#25405"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #30072 · Add TQDM progress bar to .fit"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #30072，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 30072,
+          "title": "Add TQDM progress bar to .fit",
+          "quote": "Add TQDM progress bar to .fit"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 30624,
+      "title": "Inconsistency in shapes of `coef_` attributes between `LinearRegression` and `Ridge` when parameter `y` is 2D with `n_targets = 1`",
+      "reference": 20634,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/30624#issuecomment-2598815949",
+      "top3": [
+        28732,
+        27887,
+        29248
+      ],
+      "seconds": 87.639,
+      "decision": "needs_info",
+      "target": null,
+      "reason": "The issue is about inconsistency in `coef_` shapes between `LinearRegression` and `Ridge` when `y` is 2D with `n_targets = 1`. The provided information does not include enough details to determine the exact cause or to confirm the issue. More information is needed to proceed.",
+      "draft": "The issue is about inconsistency in `coef_` shapes between `LinearRegression` and `Ridge` when `y` is 2D with `n_targets = 1`. More information is needed to proceed.",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #28732、#27887、#29248"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #28732 · Docs say parameter sample_weight of LinearRegression.fit must be array but number is also valid"
+        },
+        {
+          "tool": "finish",
+          "summary": "补充信息，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 28732,
+          "title": "Docs say parameter sample_weight of LinearRegression.fit must be array but number is also valid",
+          "quote": "The documentation page for the `fit` method of the `LinearRegression` class mentions that the `sample_weight` parameter must be of type `array_like` or `None` ([docs]([link])). However this is not entirely true since we can also pass `float` or `int` for this parameter. …"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 30655,
+      "title": "'super' object has no attribute '__sklearn_tags__'",
+      "reference": 30542,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/30655#issuecomment-2597058829",
+      "top3": [
+        30542,
+        21696,
+        25253
+      ],
+      "seconds": 39.432,
+      "decision": "duplicate",
+      "target": 30542,
+      "reason": "该问题与已知的 'super' object has no attribute '__sklearn_tags__' 的错误相似，且在搜索结果中已存在相同标题的 issue 30542。",
+      "draft": "Thanks for the report. Could you check whether #30542 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #30542、#21696、#25253"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #30542 · AttributeError: 'super' object has no attribute '__sklearn_tags__'"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #30542，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 30542,
+          "title": "AttributeError: 'super' object has no attribute '__sklearn_tags__'",
+          "quote": "AttributeError                            Traceback (most recent call last)"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 29248,
+      "title": "ElasticNetCV does not handle sample weights as expected",
+      "reference": 22914,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/29248#issuecomment-2168173229",
+      "top3": [
+        22914,
+        28714,
+        28732
+      ],
+      "seconds": 48.488,
+      "decision": "duplicate",
+      "target": 22914,
+      "reason": "The issue is about the calculation of alphas in ElasticNetCV not using sample weights, which is a duplicate of the reported issue.",
+      "draft": "Thanks for the report. Could you check whether #22914 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #22914、#28714、#28732"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #22914 · Calculation of alphas in ElasticNetCV doesn't use sample_weight"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #22914，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 22914,
+          "title": "Calculation of alphas in ElasticNetCV doesn't use sample_weight",
+          "quote": "In ElasticNetCV, the first and largest value of `alpha`, call it `alpha_max`, should be just large enough to force all of the coefficients to become zero. The existing code works correctly when `sample_weight` is not specified. However, the computation of `alpha_max` does not tak"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 30072,
+      "title": "Add TQDM progress bar to .fit",
+      "reference": 7574,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/30072#issuecomment-2413142860",
+      "top3": [
+        26532,
+        29061,
+        19772
+      ],
+      "seconds": 20.516,
+      "decision": "duplicate",
+      "target": 26532,
+      "reason": "The issue is about adding a progress bar to .fit, which is similar to the title of the existing issue.",
+      "draft": "Thanks for the report. Could you check whether #26532 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #26532、#29061、#19772"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #26532 · Add tqdm integration for progress tracking in GridSearchCV"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #26532，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 26532,
+          "title": "Add tqdm integration for progress tracking in GridSearchCV",
+          "quote": "I believe it would be beneficial to integrate tqdm into GridSearchCV for more detailed and user-friendly progress tracking. While the verbose parameter provides some information, a progress bar could give users a better sense of how long the process will take. This could be …"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 29061,
+      "title": "TunedThresholdClassifierCV: add other metrics",
+      "reference": 21391,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/29061#issuecomment-2122073573",
+      "top3": [
+        21391,
+        28298,
+        28178
+      ],
+      "seconds": 58.738,
+      "decision": "duplicate",
+      "target": 28178,
+      "reason": "The issue is about LogisticRegressionCV and error with metrics other than accuracy. The ticket 28178 is a duplicate of the current issue.",
+      "draft": "Thanks for the report. Could you check whether #28178 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #21391、#28298、#28178"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #21391 · add sklearn.metrics Display class to plot Precision/Recall/F1 for probability thresholds"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #28298 · Trees are doing too many split with missing values"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #28178 · Exception in LogisticRegressionCV"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #28178，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 21391,
+          "title": "add sklearn.metrics Display class to plot Precision/Recall/F1 for probability thresholds",
+          "quote": "> [!WARNING]"
+        },
+        {
+          "id": 28298,
+          "title": "Trees are doing too many split with missing values",
+          "quote": "from sklearn.model_selection import train_test_split"
+        },
+        {
+          "id": 28178,
+          "title": "Exception in LogisticRegressionCV",
+          "quote": "from sklearn.linear_model import LogisticRegressionCV"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 29604,
+      "title": "mRMR feature selector",
+      "reference": 8889,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/29604#issuecomment-2264845013",
+      "top3": [
+        8889,
+        22947,
+        27795
+      ],
+      "seconds": 19.574,
+      "decision": "duplicate",
+      "target": 8889,
+      "reason": "该问题与ID为8889的issue内容相似，均涉及mRMR特征选择的讨论和实现方案。",
+      "draft": "Thanks for the report. Could you check whether #8889 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #8889、#22947、#27795"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #8889 · Implement mRMR feature selection"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #8889，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 8889,
+          "title": "Implement mRMR feature selection",
+          "quote": "Speaking with [redacted] IRL, we come to discuss about the mRMR feature selection among other methods."
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 29271,
+      "title": "COLAB fetch_20newsgroups gets 403 from [link] but OK with browser",
+      "reference": 28297,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/29271#issuecomment-2170957583",
+      "top3": [
+        27977,
+        28178,
+        29127
+      ],
+      "seconds": 36.107,
+      "decision": "duplicate",
+      "target": 29127,
+      "reason": "该问题与用户提供的COLAB问题具有相似的错误模式，均涉及403错误和Kernel crash。",
+      "draft": "Thanks for the report. Could you check whether #29127 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #27977、#28178、#29127"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #29127 · t-SNE Kernel Crash"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #29127，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 29127,
+          "title": "t-SNE Kernel Crash",
+          "quote": "TSNE `fit_transform` leads in rare cases to a Kernel crash. I was able to reproduce it locally on my Mac, on Google Colab as well as in a GitHub Actions pipeline (Ubuntu)."
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 29127,
+      "title": "t-SNE Kernel Crash",
+      "reference": 28368,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/29127#issuecomment-2134733410",
+      "top3": [
+        19717,
+        28368,
+        25365
+      ],
+      "seconds": 35.354,
+      "decision": "duplicate",
+      "target": 28368,
+      "reason": "该问题与已知的T-SNE崩溃问题重复，且用户提供的信息与28368号问题高度一致。",
+      "draft": "Thanks for the report. Could you check whether #28368 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #19717、#28368、#25365"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #28368 · Crash in T-SNE"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #28368，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 28368,
+          "title": "Crash in T-SNE",
+          "quote": "I got a crash using the (external) [hdbscan package]([link]) in some special situation. I [debugged it]([link]) and found out that it happens in the scikit-learn package, specifically its T-SNE implementation. The hdbscan maintainer ([Leland McInnes]([link])!) suggested to report"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    },
+    {
+      "query": 28887,
+      "title": "Add missing value support to ExtraTreesRegressor",
+      "reference": 27931,
+      "discussion": "https://github.com/scikit-learn/scikit-learn/issues/28887#issuecomment-2077303666",
+      "top3": [
+        27931,
+        27683,
+        26925
+      ],
+      "seconds": 49.206,
+      "decision": "duplicate",
+      "target": 27931,
+      "reason": "The issue is about missing value support for ExtraTreesRegressor, which is a duplicate of the existing issue about support for missing values in ExtraTrees. The proposed solution is similar and aligns with the existing discussion.",
+      "draft": "Thanks for the report. Could you check whether #27931 describes the same behavior in your environment?",
+      "warning": "",
+      "steps": [
+        {
+          "tool": "search",
+          "summary": "按原帖标题和正文检索 → #27931、#27683、#26925"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #27931 · ENH support for missing values in ExtraTrees"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #27683 · Typo at documentation of RandomForestRegressor"
+        },
+        {
+          "tool": "inspect",
+          "summary": "核对 #26925 · [DOCS] Missing values are now supported in Decision Trees"
+        },
+        {
+          "tool": "template",
+          "summary": "草稿与内部理由重复或语言不匹配，已改用对应语言的回复模板。"
+        },
+        {
+          "tool": "finish",
+          "summary": "疑似重复 #27931，等待人工复核"
+        }
+      ],
+      "evidence": [
+        {
+          "id": 27931,
+          "title": "ENH support for missing values in ExtraTrees",
+          "quote": "Inspired  by [link] I think that support for missing values for ExtraTrees regressor and classifier should/could also be provided."
+        },
+        {
+          "id": 27683,
+          "title": "Typo at documentation of RandomForestRegressor",
+          "quote": "is there a typo at the doc. description of the RandomForestRegressor? It states that the fitting of the data is done using \"classifying decision trees\" where it should be saying *regressor* decision trees."
+        },
+        {
+          "id": 26925,
+          "title": "[DOCS] Missing values are now supported in Decision Trees",
+          "quote": "v1.3 of scikit-learn introduced some missing value support as evident in the same documentation [file]([link]) later on but it still states in the beginning of the dos that missing values are [\"not supported in this module\"]([link]). I think it would be fine to just remove that s"
+        }
+      ],
+      "mode": "model",
+      "model": "qwen3-1.7b"
+    }
+  ],
+  "summary": {
+    "completed": 13,
+    "retrieval_hit3": 8,
+    "suggested": 12,
+    "matched_reference": 7,
+    "handoffs": 0
+  }
+}

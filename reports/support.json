@@ -1,0 +1,750 @@
+{
+  "at": "2026-12-11T01:49:31.636125+00:00",
+  "mode": "model",
+  "passed": 6,
+  "total": 6,
+  "rows": [
+    {
+      "scenario": "生成超时",
+      "simulated": true,
+      "checks": {
+        "expected_sources_present": true,
+        "scenario_term_in_evidence": true,
+        "citations_exist": true,
+        "action_and_followup": true,
+        "no_fallback": true,
+        "model_proposal": true
+      },
+      "passed": true,
+      "report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "模型分析（待核实） 请求超时导致生成失败，网络连接失败或超时，未进入报纸预览。 [L3]",
+        "turns": [],
+        "basis": "mixed",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 2 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 2 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 2 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 1 条已解决工单。"
+          },
+          {
+            "tool": "propose",
+            "summary": "模型引用 L3 提出核查动作，等待人工验证。"
+          },
+          {
+            "tool": "review",
+            "summary": "请核对资料并记录实际处置和验证结果。"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "L3",
+            "kind": "log",
+            "title": "当前工单日志 · 第 3 行",
+            "quote": "09:35:04 ERROR generation failed TimeoutError: read timed out elapsed=240s request_id=demo-a17",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "L4",
+            "kind": "log",
+            "title": "当前工单日志 · 第 4 行",
+            "quote": "09:35:04 WARN AI 服务网络连接失败或超时，请检查网络后重试。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "H6",
+            "kind": "case",
+            "title": "工单 #6 · 历史案例 · Seedream 生成请求读取超时",
+            "quote": "原因 · 该展厅出口链路中断，客户端未收到生成响应。\n处理 · 核对请求编号和服务端任务状态，确认没有待取回结果后恢复出口网络，用测试图重试。\n验证 · 连续两次测试均返回图片并显示报纸预览，未出现重复任务。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C6.1",
+            "kind": "code",
+            "title": "services.py · 生成网络异常与 TimeoutError",
+            "quote": "except (urllib_error.URLError, TimeoutError) as error:\n            raise RuntimeError(\"AI 服务网络连接失败或超时，请检查网络后重试。\") from error",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L78-L79",
+            "simulated": false
+          },
+          {
+            "id": "D11.1",
+            "kind": "doc",
+            "title": "现场手册 · Seedream 生图超时排查",
+            "quote": "记录发生时间、请求编号和最后成功阶段。生成请求 read timed out 与图片下载超时要分开核对。若 POST /images/generations 等待约 240 秒后出现 TimeoutError，检查网络与网关记录，并用请求编号查询服务端是否已受理或排队。确认没有可取回结果后再用测试图重试，避免重复计费。验证时确认能进入报纸预览。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C5.1",
+            "kind": "code",
+            "title": "services.py · Seedream 生成请求超时设置",
+            "quote": "with urllib_request.urlopen(request, context=ssl_context(), timeout=240) as response:",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L67",
+            "simulated": false
+          },
+          {
+            "id": "D1.1",
+            "kind": "doc",
+            "title": "项目说明 · Seedream 图像生成",
+            "quote": "火山方舟 Seedream API：以本次拍摄人像为参考生成主题影像",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L9",
+            "simulated": false
+          }
+        ],
+        "citations": [
+          "L3",
+          "L4",
+          "D11.1",
+          "C6.1",
+          "H6"
+        ],
+        "questions": [
+          "是否在生成过程中网络连接中断或超时？"
+        ],
+        "cause": "根据当前日志，请求或任务超过等待时限。需核对耗时分布，区分网络、上游处理和客户端等待限制。 相关日志 [L3] [L4]",
+        "actions": [
+          "模型建议（待核实） 检查请求超时原因及网络连接状态，确认是否因网络问题导致生成失败。 [L3]",
+          "用请求时间或任务编号对照客户端与服务端记录，核对连接、处理和返回各阶段耗时。",
+          "核对超时配置，并先确认原任务状态以免重复提交。用小样本复测一次，记录耗时和结果。",
+          "核对文档《现场手册 · Seedream 生图超时排查》[D11.1]",
+          "检查相关代码《services.py · 生成网络异常与 TimeoutError》[C6.1]",
+          "对照历史处理记录《工单 #6 · 历史案例 · Seedream 生成请求读取超时》[H6]。该案例的处理方法为“核对请求编号和服务端任务状态，确认没有待取回结果后恢复出口网络，用测试图重试。”。请先核对版本和报错，再决定是否沿用。"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。是否在生成过程中网络连接中断或超时？",
+        "id": 1,
+        "ticket": 1,
+        "revision": 1,
+        "at": "2026-12-11T01:49:06.122942Z"
+      }
+    },
+    {
+      "scenario": "接口鉴权",
+      "simulated": true,
+      "checks": {
+        "expected_sources_present": true,
+        "scenario_term_in_evidence": true,
+        "citations_exist": true,
+        "action_and_followup": true,
+        "no_fallback": true,
+        "model_proposal": true
+      },
+      "passed": true,
+      "report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "模型分析（待核实） 服务拒绝了请求，提示 AI 服务认证失败，检查 HUOSHAN_API_KEY 和模型权限。 [L2]",
+        "turns": [],
+        "basis": "mixed",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 2 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 2 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 1 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 1 条已解决工单。"
+          },
+          {
+            "tool": "propose",
+            "summary": "模型引用 L2 提出核查动作，等待人工验证。"
+          },
+          {
+            "tool": "review",
+            "summary": "请核对资料并记录实际处置和验证结果。"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "L2",
+            "kind": "log",
+            "title": "当前工单日志 · 第 2 行",
+            "quote": "10:02:21 ERROR HTTP 401 Unauthorized request_id=demo-b04",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "L3",
+            "kind": "log",
+            "title": "当前工单日志 · 第 3 行",
+            "quote": "10:02:21 ERROR generation failed RuntimeError: AI 服务认证失败，请检查 HUOSHAN_API_KEY 和模型权限。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "H7",
+            "kind": "case",
+            "title": "工单 #7 · 历史案例 · 新账户调用生图接口认证失败",
+            "quote": "原因 · 新运行账户未继承正确的 HUOSHAN_API_KEY 配置。\n处理 · 由管理员在当前运行账户下重新配置有效凭据，核对所选模型权限，重启应用使环境变量生效。\n验证 · 测试请求返回成功，应用显示生成预览。工单仅记录鉴权结果。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C8.1",
+            "kind": "code",
+            "title": "services.py · HTTP 401 与 403 认证错误",
+            "quote": "if error.code in (401, 403):\n                raise RuntimeError(\"AI 服务认证失败，请检查 HUOSHAN_API_KEY 和模型权限。\") from error",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L75-L76",
+            "simulated": false
+          },
+          {
+            "id": "D2.1",
+            "kind": "doc",
+            "title": "配置说明 · API 认证与模型权限",
+            "quote": "在 Windows 环境变量中设置 `HUOSHAN_API_KEY`。可通过 `HUOSHAN_SEEDREAM_MODEL` 指定已开通的图像模型。",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L29",
+            "simulated": false
+          },
+          {
+            "id": "D12.1",
+            "kind": "doc",
+            "title": "现场手册 · 401 与 403 鉴权排查",
+            "quote": "HTTP 401 Unauthorized 时，核对启动账户、凭据有效性和进程是否已读取新配置。HTTP 403 还需排查模型权限。仅记录是否已配置和请求编号。调整后重启应用，确认测试请求成功且预览正常。",
+            "url": "",
+            "simulated": true
+          }
+        ],
+        "citations": [
+          "L2",
+          "L3",
+          "D2.1",
+          "C8.1",
+          "H7"
+        ],
+        "questions": [
+          "当前账户是否已正确配置 HUOSHAN_API_KEY 和模型权限？"
+        ],
+        "cause": "根据当前日志，服务拒绝了请求，优先核查凭据、接口地址和当前账号的访问权限。 相关日志 [L2] [L3]",
+        "actions": [
+          "模型建议（待核实） 核查当前账户是否已正确配置 HUOSHAN_API_KEY 和模型权限，确认是否已继承正确的凭据。 [L2]",
+          "核对运行进程实际加载的凭据来源、目标服务和模型名，只记录配置是否存在。",
+          "区分 401 凭据校验失败与 403 权限拒绝。核对账号授权后，用最小请求复测并记录状态码。",
+          "核对文档《配置说明 · API 认证与模型权限》[D2.1]",
+          "检查相关代码《services.py · HTTP 401 与 403 认证错误》[C8.1]",
+          "对照历史处理记录《工单 #7 · 历史案例 · 新账户调用生图接口认证失败》[H7]。该案例的处理方法为“由管理员在当前运行账户下重新配置有效凭据，核对所选模型权限，重启应用使环境变量生效。”。请先核对版本和报错，再决定是否沿用。"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。当前账户是否已正确配置 HUOSHAN_API_KEY 和模型权限？",
+        "id": 2,
+        "ticket": 2,
+        "revision": 1,
+        "at": "2026-12-11T01:49:10.458909Z"
+      }
+    },
+    {
+      "scenario": "相机枚举",
+      "simulated": true,
+      "checks": {
+        "expected_sources_present": true,
+        "scenario_term_in_evidence": true,
+        "citations_exist": true,
+        "action_and_followup": true,
+        "no_fallback": true,
+        "model_proposal": true
+      },
+      "passed": true,
+      "report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "模型分析（待核实） 进入拍照页未找到摄像头，提示未找到摄像头，请连接设备后重试。 [L3]",
+        "turns": [],
+        "basis": "mixed",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 2 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 2 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 1 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 0 条已解决工单。"
+          },
+          {
+            "tool": "propose",
+            "summary": "模型引用 L3 提出核查动作，等待人工验证。"
+          },
+          {
+            "tool": "review",
+            "summary": "请核对资料并记录实际处置和验证结果。"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "L2",
+            "kind": "log",
+            "title": "当前工单日志 · 第 2 行",
+            "quote": "11:10:41 WARN QMediaDevices.videoInputs=0",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "L3",
+            "kind": "log",
+            "title": "当前工单日志 · 第 3 行",
+            "quote": "11:10:41 ERROR 未找到摄像头，请连接设备后重试。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C9.1",
+            "kind": "code",
+            "title": "camera.py · 摄像头设备枚举为空",
+            "quote": "devices = QMediaDevices.videoInputs()\n        if not devices:\n            self.status.emit(\"未找到摄像头，请连接设备后重试。\")",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/camera.py#L47-L49",
+            "simulated": false
+          },
+          {
+            "id": "D13.1",
+            "kind": "doc",
+            "title": "现场手册 · 摄像头无画面",
+            "quote": "当 videoInputs=0 或提示未找到摄像头时，先检查连接、供电和系统设备列表，再核对隐私权限与驱动。用系统相机检查预览，关闭占用设备的应用后重新进入拍照页。验证预览、倒计时与拍后确认。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "D3.1",
+            "kind": "doc",
+            "title": "相机说明 · 摄像头预览与格式",
+            "quote": "F8 可查看实际格式。预览与截取使用同一视频帧，不做水平镜像。",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L39",
+            "simulated": false
+          }
+        ],
+        "citations": [
+          "L2",
+          "L3",
+          "D13.1",
+          "C9.1"
+        ],
+        "questions": [
+          "摄像头是否已正确连接并被系统识别？"
+        ],
+        "cause": "根据当前日志，采集设备可能未被应用识别，需区分设备枚举、权限和预览环节。 相关日志 [L2] [L3]",
+        "actions": [
+          "模型建议（待核实） 检查摄像头是否连接并确认设备是否被系统识别，若未被识别则检查设备枚举环节。 [L3]",
+          "检查设备连接、系统相机权限和其他程序占用情况，用系统相机确认能否预览。",
+          "重新枚举视频输入，核对选中的设备，复测预览和拍照并记录设备数。",
+          "核对文档《现场手册 · 摄像头无画面》[D13.1]",
+          "检查相关代码《camera.py · 摄像头设备枚举为空》[C9.1]"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。摄像头是否已正确连接并被系统识别？",
+        "id": 3,
+        "ticket": 3,
+        "revision": 1,
+        "at": "2026-12-11T01:49:17.076069Z"
+      }
+    },
+    {
+      "scenario": "打印状态",
+      "simulated": true,
+      "checks": {
+        "expected_sources_present": true,
+        "scenario_term_in_evidence": true,
+        "citations_exist": true,
+        "action_and_followup": true,
+        "no_fallback": true,
+        "model_proposal": true
+      },
+      "passed": true,
+      "report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "模型分析（待核实） 打印任务状态需要核实。提交超时仍可能已经进入系统队列。 [L2]",
+        "turns": [],
+        "basis": "mixed",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 2 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 2 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 1 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 0 条已解决工单。"
+          },
+          {
+            "tool": "propose",
+            "summary": "模型引用 L2 提出核查动作，等待人工验证。"
+          },
+          {
+            "tool": "review",
+            "summary": "请核对资料并记录实际处置和验证结果。"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "L2",
+            "kind": "log",
+            "title": "当前工单日志 · 第 2 行",
+            "quote": "13:07:42 ERROR PrintWorker subprocess.TimeoutExpired",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "L3",
+            "kind": "log",
+            "title": "当前工单日志 · 第 3 行",
+            "quote": "13:07:42 WARN 打印提交结果尚未确认，请先检查打印队列，避免重复打印。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C10.1",
+            "kind": "code",
+            "title": "services.py · 打印提交超时与未知状态",
+            "quote": "except subprocess.TimeoutExpired:\n            self.finished.emit(\"unknown\", \"打印提交结果尚未确认，请先检查打印队列，避免重复打印。\")",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/services.py#L158-L159",
+            "simulated": false
+          },
+          {
+            "id": "D14.1",
+            "kind": "doc",
+            "title": "现场手册 · 打印提交结果未知",
+            "quote": "遇到 PrintWorker subprocess.TimeoutExpired，先保留提交锁定，按时间和作业编号检查打印队列、出纸口及设备状态。只有管理员确认任务未提交且没有出纸时，才安排受控补印。核对实际出纸份数并记录处理结果。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "D4.1",
+            "kind": "doc",
+            "title": "打印说明 · 提交结果未知时检查打印队列",
+            "quote": "提交时立即禁用打印按钮，提交成功后不允许同一作品再次提交；结果未知时保持锁定，请先检查打印队列。",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L51",
+            "simulated": false
+          }
+        ],
+        "citations": [
+          "L2",
+          "L3",
+          "D14.1",
+          "C10.1"
+        ],
+        "questions": [
+          "打印队列中是否有待处理的任务？"
+        ],
+        "cause": "根据当前日志，打印任务状态需要核实。提交超时仍可能已经进入系统队列。 相关日志 [L2] [L3]",
+        "actions": [
+          "模型建议（待核实） 检查打印队列及设备状态，确认是否已出纸或任务是否已提交。 [L2]",
+          "先查系统打印队列和实际出纸情况，核对任务时间、目标设备与份数，避免重复提交。",
+          "检查打印机在线状态和驱动。确认队列无重复任务后打印一页测试页，并核对出纸结果。",
+          "核对文档《现场手册 · 打印提交结果未知》[D14.1]",
+          "检查相关代码《services.py · 打印提交超时与未知状态》[C10.1]"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。打印队列中是否有待处理的任务？",
+        "id": 4,
+        "ticket": 4,
+        "revision": 1,
+        "at": "2026-12-11T01:49:20.548065Z"
+      }
+    },
+    {
+      "scenario": "仅有描述时初判和追问",
+      "simulated": true,
+      "checks": {
+        "no_unrelated_evidence": true,
+        "statement_only": true,
+        "asked_for_context": true,
+        "no_cited_claim": true,
+        "no_fallback": true,
+        "preliminary_model_response": true
+      },
+      "passed": true,
+      "report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "目前仅有用户陈述，以下推测需要进一步核实。",
+        "turns": [],
+        "basis": "statement",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 0 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 0 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 0 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 0 条已解决工单。"
+          },
+          {
+            "tool": "clarify",
+            "summary": "模型依据用户陈述提出初步推测和追问，未引用外部资料。"
+          },
+          {
+            "tool": "review",
+            "summary": "目前仅有用户陈述。可继续回答追问，或提供脱敏日志以缩小排查范围。"
+          }
+        ],
+        "evidence": [],
+        "citations": [],
+        "questions": [
+          "点击按钮后页面是否有任何变化？"
+        ],
+        "cause": "操作可能没有触发，也可能已提交但页面未更新。先区分这两个环节。",
+        "actions": [
+          "模型建议（待核实） 检查操作是否被正确触发",
+          "查看页面提示和任务记录，核对是否已有对应任务。状态不明时先不要重复提交。"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。点击按钮后页面是否有任何变化？",
+        "hypothesis": "可能操作未触发或页面未更新",
+        "id": 5,
+        "ticket": 5,
+        "revision": 1,
+        "at": "2026-12-11T01:49:23.466701Z"
+      }
+    },
+    {
+      "scenario": "补充回答后重检，再加入日志",
+      "simulated": true,
+      "checks": {
+        "persisted_question_and_answer": true,
+        "first_report_unchanged": true,
+        "retrieved_after_answer": true,
+        "kept_context": true,
+        "logs_added": true
+      },
+      "passed": true,
+      "followup_report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "模型分析（待核实） 现场反馈有时点了按钮没有反应，暂时只有这句话。系统提示未找到摄像头。 [D13.1]",
+        "turns": [
+          {
+            "id": 1,
+            "question": "点击按钮后页面是否有任何变化？",
+            "answer": "补充一下，是拍照时没有画面，系统提示未找到摄像头。",
+            "at": "2026-12-11T01:49:23.477016Z",
+            "revision": 2,
+            "run_id": 5
+          }
+        ],
+        "basis": "reference",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "followup",
+            "summary": "已记录 1 轮回答，结合最近 1 轮重新检索。"
+          },
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 0 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 2 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 1 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 0 条已解决工单。"
+          },
+          {
+            "tool": "propose",
+            "summary": "模型引用 D13.1 提出核查动作，等待人工验证。"
+          },
+          {
+            "tool": "review",
+            "summary": "请核对资料并记录实际处置和验证结果。"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "D13.1",
+            "kind": "doc",
+            "title": "现场手册 · 摄像头无画面",
+            "quote": "当 videoInputs=0 或提示未找到摄像头时，先检查连接、供电和系统设备列表，再核对隐私权限与驱动。用系统相机检查预览，关闭占用设备的应用后重新进入拍照页。验证预览、倒计时与拍后确认。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C9.1",
+            "kind": "code",
+            "title": "camera.py · 摄像头设备枚举为空",
+            "quote": "devices = QMediaDevices.videoInputs()\n        if not devices:\n            self.status.emit(\"未找到摄像头，请连接设备后重试。\")",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/camera.py#L47-L49",
+            "simulated": false
+          },
+          {
+            "id": "D3.1",
+            "kind": "doc",
+            "title": "相机说明 · 摄像头预览与格式",
+            "quote": "F8 可查看实际格式。预览与截取使用同一视频帧，不做水平镜像。",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L39",
+            "simulated": false
+          }
+        ],
+        "citations": [
+          "D13.1",
+          "C9.1"
+        ],
+        "questions": [
+          "系统自带的相机应用能正常预览吗？"
+        ],
+        "cause": "根据用户描述，采集设备可能未被应用识别，需区分设备枚举、权限和预览环节。",
+        "actions": [
+          "模型建议（待核实） 检查摄像头连接和系统设备列表，确认是否被应用识别。 [D13.1]",
+          "检查设备连接、系统相机权限和其他程序占用情况，用系统相机确认能否预览。",
+          "重新枚举视频输入，核对选中的设备，复测预览和拍照并记录设备数。",
+          "核对文档《现场手册 · 摄像头无画面》[D13.1]",
+          "检查相关代码《camera.py · 摄像头设备枚举为空》[C9.1]"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。系统自带的相机应用能正常预览吗？",
+        "id": 6,
+        "ticket": 5,
+        "revision": 2,
+        "at": "2026-12-11T01:49:28.123834Z"
+      },
+      "report": {
+        "mode": "model",
+        "model": "qwen3-1.7b",
+        "summary": "模型分析（待核实） 系统提示未找到摄像头，且视频输入数量为0，可能涉及设备枚举或权限问题。 [L1]",
+        "turns": [
+          {
+            "id": 1,
+            "question": "点击按钮后页面是否有任何变化？",
+            "answer": "补充一下，是拍照时没有画面，系统提示未找到摄像头。",
+            "at": "2026-12-11T01:49:23.477016Z",
+            "revision": 2,
+            "run_id": 5
+          }
+        ],
+        "basis": "mixed",
+        "warning": "",
+        "steps": [
+          {
+            "tool": "followup",
+            "summary": "已记录 1 轮回答，结合最近 1 轮重新检索。"
+          },
+          {
+            "tool": "logs",
+            "summary": "提取当前工单的 1 条日志片段。"
+          },
+          {
+            "tool": "search_doc",
+            "summary": "匹配 2 条文档。"
+          },
+          {
+            "tool": "search_code",
+            "summary": "匹配 1 条代码。"
+          },
+          {
+            "tool": "search_case",
+            "summary": "匹配 0 条已解决工单。"
+          },
+          {
+            "tool": "propose",
+            "summary": "模型引用 L1 提出核查动作，等待人工验证。"
+          },
+          {
+            "tool": "review",
+            "summary": "请核对资料并记录实际处置和验证结果。"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "L1",
+            "kind": "log",
+            "title": "当前工单日志 · 第 1 行",
+            "quote": "ERROR videoInputs=0 未找到摄像头",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "D13.1",
+            "kind": "doc",
+            "title": "现场手册 · 摄像头无画面",
+            "quote": "当 videoInputs=0 或提示未找到摄像头时，先检查连接、供电和系统设备列表，再核对隐私权限与驱动。用系统相机检查预览，关闭占用设备的应用后重新进入拍照页。验证预览、倒计时与拍后确认。",
+            "url": "",
+            "simulated": true
+          },
+          {
+            "id": "C9.1",
+            "kind": "code",
+            "title": "camera.py · 摄像头设备枚举为空",
+            "quote": "devices = QMediaDevices.videoInputs()\n        if not devices:\n            self.status.emit(\"未找到摄像头，请连接设备后重试。\")",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/camera.py#L47-L49",
+            "simulated": false
+          },
+          {
+            "id": "D3.1",
+            "kind": "doc",
+            "title": "相机说明 · 摄像头预览与格式",
+            "quote": "F8 可查看实际格式。预览与截取使用同一视频帧，不做水平镜像。",
+            "url": "https://github.com/YIUWUE/rongcheng-time-print/blob/1d5472433457e494962812c88d1a2ab9fc56202a/README.md#L39",
+            "simulated": false
+          }
+        ],
+        "citations": [
+          "L1",
+          "D13.1",
+          "C9.1"
+        ],
+        "questions": [
+          "摄像头是否已正确连接并被系统识别？"
+        ],
+        "cause": "根据当前日志，采集设备可能未被应用识别，需区分设备枚举、权限和预览环节。 相关日志 [L1]",
+        "actions": [
+          "模型建议（待核实） 检查摄像头连接和系统设备列表，确认是否被应用识别。 [L1]",
+          "检查设备连接、系统相机权限和其他程序占用情况，用系统相机确认能否预览。",
+          "重新枚举视频输入，核对选中的设备，复测预览和拍照并记录设备数。",
+          "核对文档《现场手册 · 摄像头无画面》[D13.1]",
+          "检查相关代码《camera.py · 摄像头设备枚举为空》[C9.1]"
+        ],
+        "reply": "为了进一步定位问题，想请你补充一点信息。摄像头是否已正确连接并被系统识别？",
+        "id": 7,
+        "ticket": 5,
+        "revision": 3,
+        "at": "2026-12-11T01:49:31.625644Z"
+      }
+    }
+  ]
+}

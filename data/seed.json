@@ -1,0 +1,1784 @@
+{
+  "repo": "scikit-learn/scikit-learn",
+  "issues": [
+    {
+      "id": 29491,
+      "title": "Intersphinx duplicate definition warning",
+      "body": "Describe the bug\n\nWhen using intersphinx with the scikit-learn docs, the build warns about duplicate definitions:\n\n```\nloading intersphinx inventory 'sklearn' from [link]\nWARNING: inventory <[link]> contains multiple definitions for std:term:y\n```\n\nSteps/Code to Reproduce\n\n```python\nintersphinx_mapping = {\n    \"sklearn\": (\"[link] None),\n}\n```\n\nExpected Results\n\nNo warning\n\nActual Results\n\nWarning about duplicate object definition\n\nVersions\n\n```shell\nLatest deployed documentation\n```",
+      "created": "2024-07-15T11:47:44Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29491",
+      "queue": true
+    },
+    {
+      "id": 32072,
+      "title": "LogisticRegressionCV intercept is wrong",
+      "body": "Describe the bug\n\nThe intercept calculated by `LogisticRegressionCV` is wrong.\nA bit related to [reference].\n\nSteps/Code to Reproduce\n\n```python\nimport numpy as np\nfrom sklearn.datasets import load_iris\nfrom sklearn.linear_model import LogisticRegression, LogisticRegressionCV\nfrom sklearn.model_selection import StratifiedKFold\n\niris = load_iris()\nX, y = iris.data, iris.target\nlrcv = LogisticRegressionCV(solver=\"newton-cholesky\").fit(X, y)\n\n# exact same split as default LogisticRegressionCV\ncv = StratifiedKFold(5)\nfolds = list(cv.split(X, y))\n\n# First fold (index 0) and second C (index 1)\ntrain_fold_0 = folds[0][0]\nlr = LogisticRegression(\n    solver=\"newton-cholesky\", C=lrcv.Cs_[1]\n).fit(X[train_fold_0], y[train_fold_0])\n\n# Compare coefficients without intercept for class 0\nnp.testing.assert_allclose(lrcv.coefs_paths_[0][0, 1, :-1], lr.coef_[0], rtol=1e-5) …\n```\n\nExpected Results\n\nThe `LogisticRegression` should reproduce the same result as the selected on from `LogisticRegressionCV`.\n\nActual Results\n\nAssertionError: \nNot equal to tolerance rtol=1e-05, atol=0\n\nMismatched elements: 1 / 1 (100%)\nMax absolute difference among violations: 0.01538293\nMax relative difference among violations: 0.04377435\n ACTUAL: array(0.336031)\n DESIRED: array(0.351414)\n\nVersions\n\npython: 3.12.9 (main, Feb  4 2025, 14:38:38) [Clang 16.0.0 (clang-1600.0.26.6)]\nmachine: macOS-15.6.1-x86_64-i386-64bit\nsklearn: 1.7.1\nnumpy: 2.1.3\nscipy: 1.15.3\npandas: 2.2.3",
+      "created": "2025-09-01T14:09:05Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/32072",
+      "queue": true
+    },
+    {
+      "id": 28178,
+      "title": "Exception in LogisticRegressionCV",
+      "body": "Describe the bug\n\nThe code provided below raises ValueError. I guess that the problem is that minor classes may not be included in **train** or **val** sets for some folds during internal cross-validation, even with stratified split. This produces errors with some metrics other than default (accuracy).\n\nOne solution may be setting log-proba to -inf for classes not present in the train set, as well as providing label argument. How can I fix this in the most simple way?\n\nSteps/Code to Reproduce\n\n```\nimport numpy as np\nfrom sklearn.linear_model import LogisticRegressionCV\nX = np.zeros((10, 1))\ny = [1, 1, 1, 1, 1, 2, 2, 2, 2, 3]\nlogreg = LogisticRegressionCV(cv=5, scoring='neg_log_loss')\nlogreg.fit(X, y)\n```\n\nExpected Results\n\nNo exception thrown\n\nActual Results\n\nValueError: y_true and y_pred contain different number of classes 2, 3. Please provide the true labels explicitly through the labels argument. Classes found in y_true: [0 1]\n\nVersions\n\npython: 3.10.8 (main, Nov  2 2023, 15:57:09) [GCC 9.4.0]\nmachine: Linux-5.4.0-123-generic-x86_64-with-glibc2.31\nsklearn: 1.4.0\nnumpy: 1.26.2\nscipy: 1.11.3\npandas: 2.1.3",
+      "created": "2024-01-18T18:36:29Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28178",
+      "queue": true
+    },
+    {
+      "id": 30852,
+      "title": "Add a progress bar to the randomized and grid search",
+      "body": "Describe the workflow you want to enable\n\nWhen working on a large hyper-parameter set, setting the verbosity of `{Randomized, Grid}SearchCV` doesn't make the CV more informative. The display should help users estimate their waiting time and take a look at their scores. This issue is particularly salient in realistic searches that can take e.g. several hours to complete.\n\nDescribe your proposed solution\n\nUsing joblib `return_as = 'generator'` instead of the default `'list'` in `BaseSearchCV.fit`, we could easily update a progress bar.\n\n[link]\n```diff   \n+ def progress_bar(\n+     idx,\n+     total,\n+    score_name,\n+    best_score,\n+    best_parameters,\n+    bar_length=30,\n+):\n+    fraction = idx / total\n+    filled_length = int(round(bar_length * fraction))\n+\n+    # Construct the bar with an orange filled part and a default unfilled part\n+    orange = \"\\033[38;5;208m\"  # ANSI code for orange\n+    reset = \"\\033[0m\"  # Reset color\n+    bar = f\"{orange}{'█' * filled_length}{reset}{'-' * (bar_length - filled_length)}\"\n+\n+    # Print the progress bar on the same line using carriage return (\\r)\n+    text = \" | \".join( …\n```\n\nDescribe alternatives you've considered, if relevant\n\nUsing the callback mechanisms, but I don't know their ETA.\n\nAdditional context\n\nIn skrub, we're developing a mechanism to broaden the scope of hp search, which leads to bigger hp spaces and longer waiting time. Having a better display will help us make this search less cumbersome.",
+      "created": "2025-02-18T16:52:30Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30852",
+      "queue": true
+    },
+    {
+      "id": 30624,
+      "title": "Inconsistency in shapes of `coef_` attributes between `LinearRegression` and `Ridge` when parameter `y` is 2D with `n_targets = 1`",
+      "body": "Describe the bug\n\nThis issue comes from my (possibly incorrect) understanding that `LinearRegression` and `Ridge` classes should handle the dimensions of the `X` and `y` parameters to the `fit` method in the same way in a sense that the *same* pair of `(X, y)` parameter values provided to *both* `LinearRegression.fit()` and `Ridge.fit()` methods should produce the `coef_` attribute values of the *same shape* in both classes.\n\nBut it appears that in case of a 2D shaped parameter `y` of the form `(n_samples, n_targets)` with `n_targets = 1` passed into the `fit` method, the resulting shapes of `coef_` attribute differ between `LinearRegression` and `Ridge` classes.\n\nSteps/Code to Reproduce\n\n```python\nimport numpy as np\nimport sklearn\n\nX = np.array([10, 15, 21]).reshape(-1, 1)\ny = np.array([50, 70, 63]).reshape(-1, 1)\n\nassert X.shape == (3, 1), f\"Shape of X must be (n_samples = 3, n_features = 1)\"\nassert y.shape == (3, 1), f\"Shape of y must be (n_samples = 3, n_targets = 1)\"\n\nlinX = sklearn.linear_model.LinearRegression()\nlinX.fit(X, y)\n\nridgeX = sklearn.linear_model.Ridge(alpha=10**9.5)\nridgeX.fit(X, y)\n\nassert linX.coef_.shape == ridgeX.coef_.shape, f\"Shapes of coef_ attributes do not agree. LinearRegression has {linX.coef_.shape}. Ridge has {ridgeX.coef_.shape}\"\n```\n\nExpected Results\n\nThe example code should produce no output and throw no error.\n\nAccording to the [`LinearRegression` docs]([link]), the resulting value of the `coef_` attribute should be 2D shaped as `(n_targets = 1, n_features = 1)`. This is what happens in my minimal code example, indeed.\n\nThe [docs for the `Ridge` class]([link]) are less detailed but the parameter and attribute names, types, and shapes are the same for `X`, `y`, and `coef_`. I can't think of a reason why the logic of how the shapes of `X` and `y` parameters translate into the shape of the `coef_` attribute should be any different from the `LinearRegression` class. …\n\nActual Results\n\nAn assertion error is produced by the sample code because the shapes of the `coef_` attribute are different between the `LinearRegression` and `Ridge` instances:\n\n```pytb\n---------------------------------------------------------------------------\nAssertionError                            Traceback (most recent call last)\n[<ipython-input-5-de4d6a04a66d>]([link]) in <cell line: 16>()\n     14 ridgeX.fit(X, y)\n     15 \n---> 16 assert linX.coef_.shape == ridgeX.coef_.shape, f\"Shapes of coef_ attributes do not agree. LinearRegression has {linX.coef_.shape}. Ridge has {ridgeX.coef_.shape}\"\n\nAssertionError: Shapes of coef_ attributes do not agree. LinearRegression has (1, 1). Ridge has (1,)\n```\n\nThus, …\n\nVersions\n\npython: 3.10.12 (main, Nov  6 2024, 20:22:13) [GCC 11.4.0]\nmachine: Linux-6.1.85+-x86_64-with-glibc2.35\nsklearn: 1.6.0\nnumpy: 1.26.4\nscipy: 1.13.1\npandas: 2.2.2",
+      "created": "2025-01-11T09:12:56Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30624",
+      "queue": true
+    },
+    {
+      "id": 30655,
+      "title": "'super' object has no attribute '__sklearn_tags__'",
+      "body": "",
+      "created": "2025-01-16T14:38:03Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30655",
+      "queue": true
+    },
+    {
+      "id": 29248,
+      "title": "ElasticNetCV does not handle sample weights as expected",
+      "body": "Describe the bug\n\nIt seems that the _alpha_grid computations ignore sample weights and as a result the model coefficients do not match after fitting on two versions of the same data, one with weighted samples and the other with repeated samples.\n\nSteps/Code to Reproduce\n\n```python\nimport numpy as np\nfrom sklearn.datasets import make_regression\nfrom sklearn.linear_model import ElasticNet, ElasticNetCV\n\nrng = np.random.RandomState(0)\n\nX, y = make_regression(\n        n_samples=100, n_features=5, random_state=10\n    )\n\nsample_weight = rng.randint(0, 5, size=X.shape[0])\nX_resampled_by_weights = np.repeat(X, sample_weight, axis=0)\ny_resampled_by_weights = np.repeat(y, sample_weight, axis=0)\n\nest_weighted = ElasticNet(selection='cyclic').fit(X,y,sample_weight=sample_weight)\nest_repeated = ElasticNet(selection='cyclic').fit(X_resampled_by_weights,y_resampled_by_weights)\n\nnp.testing.assert_allclose(est_weighted.coef_, est_repeated.coef_) …\n```\n\nExpected Results\n\nNo error is thrown\n\nActual Results\n\nAssertion on the coef_ for ElasticNet (without CV) is fine\nAssertion on the ElasticNetCV alphas_ fails with the following error message\n\n```\nAssertionError: \nNot equal to tolerance rtol=1e-07, atol=0\n\nMismatched elements: 100 / 100 (100%)\nMax absolute difference: 28.39466113\nMax relative difference: 0.20225973\n x: array([111.992461, 104.444544,  97.405331,  90.840538,  84.71819 ,\n        79.008467,  73.683561,  68.717536,  64.086204,  59.767008,\n        55.738912,  51.982296,  48.478863,  45.21155 ,  42.164443,...\n y: array([140.387122, 130.9255  , 122.10156 , 113.872323, 106.19771 ,\n        99.04034 ,  92.365352,  86.140237,  80.334673,  74.920385,\n        69.871002,  65.16193 ,  60.770234,  56.674524,  52.85485 ,...\n```\n\nVersions\n\npython: 3.12.0 (main, Nov 17 2023, 17:04:21) [Clang 15.0.0 (clang-1500.0.40.1)]\nmachine: macOS-14.1.1-arm64-arm-64bit\nsklearn: 1.5.dev0\nnumpy: 1.26.2\nscipy: 1.11.3\npandas: 2.1.3",
+      "created": "2024-06-13T15:35:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29248",
+      "queue": true
+    },
+    {
+      "id": 30072,
+      "title": "Add TQDM progress bar to .fit",
+      "body": "Describe the workflow you want to enable\n\nAdd TQDM progress bar to .fit \n\n```\nfrom sklearn.svm import SVC\nsvcmodel.fit(X_train,y_train)\n```\n\nDescribe your proposed solution\n\nAdd TQDM progress bar to .fit\n\nDescribe alternatives you've considered, if relevant\n\nAdd TQDM progress bar to .fit",
+      "created": "2024-10-15T07:15:27Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30072",
+      "queue": true
+    },
+    {
+      "id": 29061,
+      "title": "TunedThresholdClassifierCV: add other metrics",
+      "body": "Describe the workflow you want to enable\n\nI figured that I might use the new tuned thresholder to turn code like this into something that's a bit more like gridsearch with all the parallism benefits.\n\n```python\nfrom sklearn.datasets import make_classification\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score\nfrom sklearn.model_selection import FixedThresholdClassifier, train_test_split\nfrom tqdm import trange\n\nX, y = make_classification(\n    n_samples=10_000, weights=[0.9, 0.1], class_sep=0.8, random_state=42\n)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, stratify=y, random_state=42\n) …\n```\n\nDescribe your proposed solution\n\nMaybe it makes sense to also allow a `metrics` input to the tuned cv estimator. That way, it can still collect any extra metrics that we might be interested in.\n\nDescribe alternatives you've considered, if relevant\n\nThe aforementioned code shows the chart that I am mainly interested in. A single metric never tells me the full story and the extra metrics help prevent me overfit on a single variable. Reality tends to be more complex than what a single metric can provide, so I like to nudge extra context with some (custom) metrics.",
+      "created": "2024-05-21T08:23:42Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29061",
+      "queue": true
+    },
+    {
+      "id": 29604,
+      "title": "mRMR feature selector",
+      "body": "Describe the workflow you want to enable\n\nConsider adding minimum redundancy maximum relevance (mRMR) feature selector to sklearn.feature_selection.\n\nDescribe your proposed solution\n\nmRMR as another feature selector.",
+      "created": "2024-08-01T11:00:55Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29604",
+      "queue": true
+    },
+    {
+      "id": 29271,
+      "title": "COLAB fetch_20newsgroups gets 403 from [link] but OK with browser",
+      "body": "Describe the bug\n\nCOLAB \n\n```\nfetch_20newsgroups (20news-bydate.tar.gz) gets 403 from [link] [which is really [link]].\n```\n\nIt might be AWS are blocking Google Colab addresses.\n\n```python\nARCHIVE = RemoteFileMetadata(\n    filename=\"20news-bydate.tar.gz\",\n    url=\"[link]\n    checksum=\"8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610\",\n)\nXX = _fetch_remote(ARCHIVE)\n\nimport urllib\nimport requests\nresponse = requests.get(\"[link])\nprint (response.text)\n```\n\nSteps/Code to Reproduce\n\n```python\nfetch_20newsgroups gets 403 from [link]\n\nARCHIVE = RemoteFileMetadata(\n    filename=\"20news-bydate.tar.gz\",\n    url=\"[link]\n    checksum=\"8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610\",\n)\nXX = _fetch_remote(ARCHIVE)\n\nimport urllib\nimport requests\nresponse = requests.get(\"[link])\nprint (response.text)\n```\n\nExpected Results\n\n403 should not be presented\n\nActual Results\n\n<html>\n<head><title>403 Forbidden</title></head>\n<body>\n<center><h1>403 Forbidden</h1></center>\n</body>\n</html>\n\nVersions\n\npython: 3.10.12 (main, Nov 20 2023, 15:14:05) [GCC 11.4.0]\nmachine: Linux-6.1.85+-x86_64-with-glibc2.35\nsklearn: 1.2.2\nnumpy: 1.25.2\nscipy: 1.11.4\npandas: 2.0.3",
+      "created": "2024-06-14T21:52:58Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29271",
+      "queue": true
+    },
+    {
+      "id": 29127,
+      "title": "t-SNE Kernel Crash",
+      "body": "Describe the bug\n\nTSNE `fit_transform` leads in rare cases to a Kernel crash. I was able to reproduce it locally on my Mac, on Google Colab as well as in a GitHub Actions pipeline (Ubuntu). \n\nThe error message doesn't mention a specific reason:\n`[error] Disposing session as kernel process died ExitCode: undefined, Reason:`\n\nI came across this while working on this pull request: [link]\n\nSteps/Code to Reproduce\n\nLink to Google Colab with a detailed reproducer: [link]\n\n```python\nimport pandas as pd\nimport numpy as np\nfrom sklearn.manifold import TSNE\n\nimport sklearn\nsklearn.show_versions()\n\n# HashGNN embeddings (dict, 64 dimensions) of a very small Graph with only 4 nodes\n# Something about this data will cause the t-SNE algorithm to crash the Kernel\nhashGNN_embeddings = {'projectName': {0: 'react-router', 1: 'react-router-dom', 2: 'react-router-native', 3: 'react-router-dom', 4: 'router'}, 'embedding': {0: [0.0, -0.4330126941204071, -0.4330126941204071, 0.21650634706020355, -0.21650634706020355, -0.4330126941204071, 0.4330126941204071, 0.0, -1.0825317353010178, -0.21650634706020355, -0.21650634706020355, 0.6495190411806107, …\n```\n\nExpected Results\n\nNo Kernel crash.\n\nActual Results\n\n```json\n{\n\t\"name\": \"\",\n\t\"message\": \"\",\n\t\"stack\": \"The Kernel crashed while executing code in the current cell or a previous cell. \nPlease review the code in the cell(s) to identify a possible cause of the failure. \nClick <a href='[link]>here</a> for more info. \nView Jupyter <a href='command:jupyter.viewOutput'>log</a> for further details.\"\n}\n```\n\nVersions\n\npython: 3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:34:54) [Clang 16.0.6 ]\nmachine: macOS-14.4.1-arm64-arm-64bit\nsklearn: 1.5.0\nnumpy: 1.23.5\nscipy: 1.13.1\npandas: 1.5.3",
+      "created": "2024-05-28T07:34:26Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29127",
+      "queue": true
+    },
+    {
+      "id": 28887,
+      "title": "Add missing value support to ExtraTreesRegressor",
+      "body": "Describe the workflow you want to enable\n\nIt wasn't very clear to me from the version 1.4 release notes and I inferred that missing value support was added for all DecisionTreeRegressor based regressors. I've noticed though that the `ExtraTreesRegressor` does not support missing values the same as `RandomForestRegressor` does. The documentation page even mentions that monotonicity constraints are not supported for \"regressions trained on data with missing values.\" - even though that is apparently not possible (there is an exception that clearly states that it does not when trying it).\n\nDescribe your proposed solution\n\nNo idea about the details of a possible solution but it would be nice if this feature is also added for the `ExtraTreesRegressor`",
+      "created": "2024-04-25T12:31:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28887",
+      "queue": true
+    },
+    {
+      "id": 30964,
+      "title": "DOC better visibility in navigation of metadata routing",
+      "body": "The section about [metadata_routing]([link]) in the [user guide]([link]) is hard to find, in particular because there is no entry in the navigation bar, see\n\n<img width=\"1104\" alt=\"Image\" src=\"[link] />",
+      "created": "2025-03-09T11:22:32Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30964",
+      "queue": true
+    },
+    {
+      "id": 30983,
+      "title": "Error in `ColumnTransformer` when `x` is a pandas dataframe with `int` feature names",
+      "body": "Describe the bug\n\nHello, I've encountered an unexpected behavior when using `ColumnTransformer` with input `x` being a pandas dataframe with column names having int dtype. I give an example below, and an example use case can be found in soda-inria/tabicl[reference].\n\nThe problem comes from the fact that `ColumnTransformer` interprets integers as column positions, while here the integers are the columns names. In my example below, `sklearn.compose.make_column_selector(dtype_include=\"number\")(x)` returns `[0, 2]` which is interpreted as positions by `ColumnTransformer` while the admissible positions for `x` are in `[0, 1]`.\n\nA workaround for the user is to always convert names to positions prior to giving them to `ColumnTransformer`, like:\n```python …\n```\n\nSteps/Code to Reproduce\n\n```python\nimport numpy as np\nimport pandas as pd\nimport sklearn.compose\nimport sklearn.impute\n\nrng = np.random.default_rng(0)\nx = pd.DataFrame(rng.random((10, 3)))\n\nx = x.iloc[:, [0, -1]]  # comment this out to make the test pass\n\ntransformer = sklearn.compose.ColumnTransformer(\n    transformers=[\n        (\n            \"continuous\",\n            sklearn.impute.SimpleImputer(),\n            sklearn.compose.make_column_selector(dtype_include=\"number\"),\n        )\n    ]\n)\n\ntransformer.fit(x)\n```\n\nExpected Results\n\nNo error is thrown.\n\nActual Results\n\n```\nTraceback (most recent call last):\n  File \"python3.13/site-packages/sklearn/utils/_indexing.py\", line 315, in _get_column_indices_for_bool_or_int\n    idx = _safe_indexing(np.arange(n_columns), key)\n  File \"python3.13/site-packages/sklearn/utils/_indexing.py\", line 270, in _safe_indexing\n    return _array_indexing(X, indices, indices_dtype, axis=axis)\n  File \"python3.13/site-packages/sklearn/utils/_indexing.py\", line 36, in _array_indexing\n    return array[key, ...] if axis == 0 else array[:, key]\n           ~~~~~^^^^^^^^^^\nIndexError: index 2 is out of bounds for axis 0 with size 2\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"minimal.py\", line 23, in <module> …\n```\n\nVersions\n\npython: 3.13.2 | packaged by conda-forge | (main, Feb 17 2025, 14:02:48) [Clang 18.1.8 ]\nmachine: macOS-15.3.1-arm64-arm-64bit-Mach-O\nsklearn: 1.6.1\nnumpy: 2.2.3\nscipy: 1.15.2\npandas: 2.2.3",
+      "created": "2025-03-12T14:07:15Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30983",
+      "queue": true
+    },
+    {
+      "id": 30992,
+      "title": "UID-based Stable Train-Test Split",
+      "body": "Describe the workflow you want to enable\n\nDuring model development, it's common to perform train-test splits multiple times on a dataset. This may occur during development iterations, when the dataset evolves over time, or when working with different data subsets. However, the current `sklearn.model_selection.train_test_split` function has a subtle failure mode: even with a fixed random seed, it doesn't guarantee consistent splits in these scenarios. A simple modification like adding a single row or reordering the dataset can result in completely different splits, making debugging particularly challenging. …\n\nDescribe your proposed solution\n\nCurrently, `train_test_split` uses `BaseShuffleSplit` class to generate randomized splits. The proposed solution should implement a deterministic splitting mechanism that:\n\n1. Uses a computationally efficient hash function to map unique IDs to consistent numeric values, assumed to be the first column of input\n2. Ensures consistent test-size proportions to the best extent possible\n3. Maintains compatibility with sklearn's `random_state` parameter\n\nWhile this method sacrifices exact split ratios, the trade-off is worth it for the benefit of knowing that specific entries are consistently in the same split, preventing potential data leakage.\n\nHere's a sketch implementation: \n\n```python\nimport pandas as pd …\n```\n\nDescribe alternatives you've considered, if relevant\n\n- Géron's function used `crc32()`. We switched to `murmurhash3_32()` as the function is built into scikit-learn\n- This functionality could be built into `train_test_split`, possibly with a new flag (e.g., `strategy='uid'`)\n\nAdditional context\n\nCode sample and proposal edited with the help of GPT-4o and claude",
+      "created": "2025-03-13T17:05:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30992",
+      "queue": true
+    },
+    {
+      "id": 7574,
+      "title": "[Feature Request] Progress Bars",
+      "body": "I'm currently working with a fork of sklearn where I include progress bars in long running Estimators (particularly MiniBatchKmeans). It takes up to 9 hours to run some of the algorithms and having an estimated time remaining has been quite helpful to see when I should come back and look at the results. …",
+      "created": "2016-10-04T15:27:37Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/7574",
+      "queue": false
+    },
+    {
+      "id": 8889,
+      "title": "Implement mRMR feature selection",
+      "body": "Speaking with [redacted] IRL, we come to discuss about the mRMR feature selection among other methods.\n\n[reference] intended at first to implement the mRMR with mutual information as a metric. However, it has been merged such that mutual information could be used in the `SelectKBest` class. It was also discuss that …",
+      "created": "2017-05-16T15:34:40Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/8889",
+      "queue": false
+    },
+    {
+      "id": 15389,
+      "title": "Negative Log Loss metric fails in LogisticRegressionCV when class is unobserved in CV fold",
+      "body": "#### Description\n\nWhen LogisticRegressionCV is called on a multi-class dataset with a \"low-data\" class, some CV folds are forced to drop the rare-class entirely.  This propagates through to the `neg-log-loss` metric as an exception:\n\n#### Steps/Code to Reproduce\n\n```python\n\"\"\" …\n```",
+      "created": "2019-10-29T00:21:53Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/15389",
+      "queue": false
+    },
+    {
+      "id": 19423,
+      "title": "reducting dimentions with pca and tsne",
+      "body": "Hi everyone I have a problem when I try to execute my code and the error is because of the following statement:\n\nreduced_features =features_ds.apply(ops.dim.tsne(n_dim=2))\nAttributeError: 'TSNE' object has no attribute 'embedding_'\ncan any one help me",
+      "created": "2021-02-10T08:23:09Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/19423",
+      "queue": false
+    },
+    {
+      "id": 19717,
+      "title": "Transform method for TSNE (different from the fit_transform already present)",
+      "body": "#### Describe the workflow you want to enable\n\nThe t-SNE embedding class has a fit_transform method, and a fit method, but doesnt contain a transform method. This in my understanding, is due to the fact that t-SNE is supposed to be used to create embeddings for unsupervised data, and unsupervised data may not have a …",
+      "created": "2021-03-18T20:47:19Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/19717",
+      "queue": false
+    },
+    {
+      "id": 19772,
+      "title": "Add positive argument to Ridge regression",
+      "body": "#### Describe the workflow you want to enable\n\nI'd like to have\n```python\nreg = Ridge(positive=True)\nreg.fit(X, y)\n\nprint(reg.coef_)\n```\nand only get non-negative print results.\nAdding `positive` to `Ridge` was proposed in [link]\n\n#### Describe your proposed solution …",
+      "created": "2021-03-27T07:55:42Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/19772",
+      "queue": false
+    },
+    {
+      "id": 19808,
+      "title": "Example: Approximate nearest neighbors in TSNE",
+      "body": "#### Describe the bug\n\nAttribute error: 'str' object has no attribute 'tolist'.\n\nCode dependency on 'annoy' library.\n\n#### Steps/Code to Reproduce\n[link]\n\n#### Expected Results\nexample runs to completion with matplotlib-generated output\n\n#### Actual Results\n<ipython-input-6-ce66225c39c5> in fit(self, X) …",
+      "created": "2021-04-01T19:40:32Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/19808",
+      "queue": false
+    },
+    {
+      "id": 20471,
+      "title": "Enable handling of missing values for PolynomialFeatures()",
+      "body": "I'm looking for a way to preserve missing values while adding Polynomial Features to my datasets (interaction terms and higher-power terms). Currently, I receive a `ValueError` whereas I would imagine there would be an argument allowing missing values to persist and pass through (ie. NaN * NaN (or #) = NaN). …",
+      "created": "2021-07-05T21:40:42Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/20471",
+      "queue": false
+    },
+    {
+      "id": 20629,
+      "title": "TSNE with init=\"pca\" warns by default, is this okay?",
+      "body": "With [link] `TSNE` will always warn when `init='pca'`:\n\n[link]\n\nThis warning is for a change in behavior for 1.2. Is this okay to do?\n\nNote this warning is not released yet, so we can make changes if we need to.",
+      "created": "2021-07-28T21:34:10Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/20629",
+      "queue": false
+    },
+    {
+      "id": 20634,
+      "title": "RFC make shape of arrays consistent",
+      "body": "Recently, we got some issues regarding the shape inconsistencies:\n\n- of `coef_` in linear model: [link]\n- of `y_pred` when providing a single target of shape `(n_samples, 1)`: [link]\n\nWhile it is pretty easy to make those arrays consistent across estimators, one could argue that the current user code is functioning. …",
+      "created": "2021-07-29T13:03:52Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/20634",
+      "queue": false
+    },
+    {
+      "id": 20692,
+      "title": "Issue  for converting b(slope) from Ridge regression with StandardScaler",
+      "body": "Hi all!\n\nWhen I made the educational project “Predicting House Sale Prices” based on ames dataset I decided to experiment with different types of linear regression – simple OLS and Ridge regression and different encoders – Robust and Standard scalers. For each predicting result, I checked using plotting line of …",
+      "created": "2021-08-06T10:53:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/20692",
+      "queue": false
+    },
+    {
+      "id": 20964,
+      "title": "Show the std of parameters posterior distribution for Bayesian ridge regression",
+      "body": "Describe the issue linked to the documentation\n\nIn the documentation for [Bayesian ridge regression]([link]) the standard deviation for the posterior distribution of the target variable is easily accessed by calling `.predict(X, return_std=True)`. …",
+      "created": "2021-09-07T11:35:37Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/20964",
+      "queue": false
+    },
+    {
+      "id": 21134,
+      "title": "Meta-estimator will ignore `sample_weight` when a `Pipeline` is passed",
+      "body": "Describe the bug\n\nRelated to [link]\n\nWhile working on [link] I discovered that we have a silent bug with meta-estimator that uses check the signature of `fit` to know if they should pass `sample_weight`. Indeed, `Pipeline` does require a `fit_params` where weights can be passed to a specific estimator. …",
+      "created": "2021-09-24T10:15:25Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21134",
+      "queue": false
+    },
+    {
+      "id": 21158,
+      "title": "TSNE: Project the same word vector into different position.",
+      "body": "Describe the bug\n\nI convert the words in the sentence into vectors using `Word2Vec()`. Then I pass these vectors into `sklearn.manifold.TSNE()` to get the 2d vector. Only to find the same words-vector in the sentence are projected into different positions.",
+      "created": "2021-09-27T07:45:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21158",
+      "queue": false
+    },
+    {
+      "id": 21217,
+      "title": "TSNE: example from scikit-learn website does not work",
+      "body": "Describe the bug\n\nI tried to implement T-distributed Stochastic Neighbor Embedding using `sklearn.manifold.TSNE` through the example on the [website]([link]) with scikit-learn version is 0.23.2 and 0.22.2.post1. I believe it is a typing problem...",
+      "created": "2021-10-01T15:36:03Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21217",
+      "queue": false
+    },
+    {
+      "id": 21305,
+      "title": "LogisticRegression with SAGA using sample_weight does not converge",
+      "body": "Describe the bug\n\nI am fitting a logistic regression model on a sparse matrix and a binary response. Many of the rows of the matrix are repeated, so to speed things up I switched to a smaller sparse matrix with non-repeated rows and use the repetitions of the rows to calculate the `sample_weight` argument to `fit`. …",
+      "created": "2021-10-12T00:51:24Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21305",
+      "queue": false
+    },
+    {
+      "id": 21391,
+      "title": "add sklearn.metrics Display class to plot Precision/Recall/F1 for probability thresholds",
+      "body": "> [!WARNING]\n\n> This issue is not yet ready for a PR. If you are interested in contributing to scikit-learn, please have a look at our [contributing guidelines]([link]), and in particular the sections for [new contributors]([link]) and the [\"Needs triage\"]([link]) label.",
+      "created": "2021-10-21T19:51:54Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21391",
+      "queue": false
+    },
+    {
+      "id": 21447,
+      "title": "Ridge with cholesky solver returns NaN",
+      "body": "Describe the bug\n\nWhen using Ridge with a big number of features and the Cholesky solver, the model gets full of NaNs.\nPlaying with the number of features we can see that the imprecision grows until it becomes NaN.\n\nThe bug is architecture-dependent. …",
+      "created": "2021-10-24T19:49:12Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21447",
+      "queue": false
+    },
+    {
+      "id": 21504,
+      "title": "TST Check correct interactions of `class_weight` and `sample_weight`",
+      "body": "In scikit-learn, some estimators support `class_weight` and `sample_weight`.\n\nIt might be worth testing the correct interaction of those two types of weights, especially asserting that: …",
+      "created": "2021-10-29T13:55:46Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21504",
+      "queue": false
+    },
+    {
+      "id": 21523,
+      "title": "TSNE: example from scikit-learn website does not work",
+      "body": "Describe the bug\n\nThis may be related to closed issue [reference].  Running the example [here]([link]) throws an error.  This clip from my jupyter notebook is self-explanatory.  Note that the error is present in the current version (1.0.1) and the prior version I was using (0.24.2)\n\n![image]([link])",
+      "created": "2021-11-01T15:51:51Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21523",
+      "queue": false
+    },
+    {
+      "id": 21639,
+      "title": "Default Value for SimpleImputer with all missing values",
+      "body": "Describe the workflow you want to enable\n\nIn the _Notes_ of the `SimpleImputer`, it says that:\n\n> Columns which only contained missing values at fit are discarded upon transform if strategy is not \"constant\". …",
+      "created": "2021-11-12T04:29:25Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21639",
+      "queue": false
+    },
+    {
+      "id": 21696,
+      "title": "AttributeError: 'Ridge' object has no attribute 'feature_names_in_'",
+      "body": "Describe the bug\n\nthe issue appears in the example of [link]\n\nin the following piece of code, if we add 'print(f\"clf.feature_names_in:{clf.feature_names_in_}\")' after the fit() function is called, \nit will pop up an issue that 'AttributeError: 'Ridge' object has no attribute 'feature_names_in_''\n\n```python …\n```",
+      "created": "2021-11-17T13:30:25Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21696",
+      "queue": false
+    },
+    {
+      "id": 21743,
+      "title": "Missing values break feature selection with pipeline estimator",
+      "body": "Describe the bug\n\nFeature selectors were adapted to allow missing values if their underlying estimator does in [reference], but that does not work if the estimator is a pipeline.  In the traceback (below), the reason becomes apparent: the fix in the above mentioned PR checks the tag `\"allow_nan\"` of the underlying …",
+      "created": "2021-11-22T16:39:49Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21743",
+      "queue": false
+    },
+    {
+      "id": 21840,
+      "title": "Intercept in Kernel Ridge Regression",
+      "body": "Describe the workflow you want to enable\n\nCurrently, Kernel Ridge Regression as implemented in `sklearn.kernel_ridge.KernelRidge` does not support an intercept like e.g. `sklearn.svm.SVR` does. This can lead to problems if the target value is shifted.",
+      "created": "2021-11-30T17:19:35Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21840",
+      "queue": false
+    },
+    {
+      "id": 21891,
+      "title": "Lasso(alpha) = SGDRegressor(alpha, penalty=\"l1\"), but Ridge(alpha) = SGDRegressor(alpha / len(train_set))",
+      "body": "Describe the bug\n\n`Ridge` and `SGDRegressor` are inconsistent in the way they handle the regularization hyperparameter `alpha`:\n\n* `Ridge(alpha=alpha)` is equivalent to `SGDRegressor(alpha / m, penalty=\"l2\", ...)`, where `m` is the training set size. …",
+      "created": "2021-12-06T02:16:52Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21891",
+      "queue": false
+    },
+    {
+      "id": 21967,
+      "title": "Documenting missing-values practices",
+      "body": "## Describe the issue linked to the documentation",
+      "created": "2021-12-13T12:41:22Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/21967",
+      "queue": false
+    },
+    {
+      "id": 22341,
+      "title": "add which solver was used in sklearn Ridge regression :  add clf.get_params(solver)",
+      "body": "Describe the issue linked to the documentation\n\n[link]\n\nsolver{‘auto’, ‘svd’, ‘cholesky’, ‘lsqr’, ‘sparse_cg’, ‘sag’, ‘saga’, ‘lbfgs’}, default=’auto’\nSolver to use in the computational routines:\n\n‘auto’ chooses the solver automatically based on the type of data.",
+      "created": "2022-01-30T19:19:03Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/22341",
+      "queue": false
+    },
+    {
+      "id": 22360,
+      "title": "Support per target sample_weight in MultiOutputRegressor and MultiOutputClassifier",
+      "body": "For multi-label label training if one of the targets has a NaN value, the row (with all the other targets) has to be discarded which is a bit problematic if there is a fair number of NaN in the targets. …",
+      "created": "2022-02-02T14:30:54Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/22360",
+      "queue": false
+    },
+    {
+      "id": 22455,
+      "title": "add which solver was used in sklearn Ridge regression : add clf.get_params(solver)",
+      "body": "Describe the issue linked to the documentation\n\n[link]\n\nsolver{‘auto’, ‘svd’, ‘cholesky’, ‘lsqr’, ‘sparse_cg’, ‘sag’, ‘saga’, ‘lbfgs’}, default=’auto’\nSolver to use in the computational routines:\n\n‘auto’ chooses the solver automatically based on the type of data.",
+      "created": "2022-02-12T03:22:22Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/22455",
+      "queue": false
+    },
+    {
+      "id": 22809,
+      "title": "DBSCAN and TSNE are missing the pairwise estimator tag",
+      "body": "Both should have the pairwise estimator tag set to True when ``metric==\"precomputed\"``.",
+      "created": "2022-03-12T22:08:06Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/22809",
+      "queue": false
+    },
+    {
+      "id": 22914,
+      "title": "Calculation of alphas in ElasticNetCV doesn't use sample_weight",
+      "body": "Describe the bug\n\nIn ElasticNetCV, the first and largest value of `alpha`, call it `alpha_max`, should be just large enough to force all of the coefficients to become zero. The existing code works correctly when `sample_weight` is not specified. However, the computation of `alpha_max` does not take into account …",
+      "created": "2022-03-21T14:14:59Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/22914",
+      "queue": false
+    },
+    {
+      "id": 22947,
+      "title": "BUG unpenalized Ridge does not give minimum norm solution",
+      "body": "#### Describe the bug\n\nAs noted in [reference], `Ridge(alpha=0, fit_intercept=True)` does not give the minimal norm solution for wide data, i.e. `n_features > n_samples`.\n\nNote that we nowhere guarantee that we provide the **minimum norm solution**.\n\nEdit: Same seems to hold for `LinearRegression`, see [reference]. …",
+      "created": "2022-03-25T13:55:07Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/22947",
+      "queue": false
+    },
+    {
+      "id": 23014,
+      "title": "test_ridge_regression_vstacked_X is not stable",
+      "body": "[link]\n\nintroduced in [reference]. \n[redacted] was it tested on \"all\" random seeds ? (`SKLEARN_TESTS_GLOBAL_RANDOM_SEED=all`)",
+      "created": "2022-04-01T12:53:02Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23014",
+      "queue": false
+    },
+    {
+      "id": 23065,
+      "title": "Propagating missing values for PolynomialFeatures() - Valid Use Case",
+      "body": "Describe the workflow you want to enable\n\nEssentially re-opening [reference] with a valid use-case for sending interaction terms with missing (nan) values to nan: …",
+      "created": "2022-04-06T17:28:31Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23065",
+      "queue": false
+    },
+    {
+      "id": 23158,
+      "title": "The score evaluation with \"roc_auc\" is not the same in  GridSearchCV() and  roc_auc_score() functon",
+      "body": "Describe the bug\n\nThe score evaluation results in GridSearchCV () with refit=roc_auc not eqaul to the score caculated from roc_auc_score() functon.",
+      "created": "2022-04-19T11:04:16Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23158",
+      "queue": false
+    },
+    {
+      "id": 23169,
+      "title": "test_ridge_regression_hstacked_X is not stable",
+      "body": "see [link]\n\nmight be worth checking `test_ridge_regression_unpenalized_vstacked_X` also because I saw it fail once but it seems to happen very rarely.\n\ncc/ [redacted]",
+      "created": "2022-04-20T12:27:55Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23169",
+      "queue": false
+    },
+    {
+      "id": 23177,
+      "title": "test_ridge_regression_unpenalized is unstable",
+      "body": "see [link]\n\ncc/ [redacted]",
+      "created": "2022-04-21T14:07:17Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23177",
+      "queue": false
+    },
+    {
+      "id": 23428,
+      "title": "[BUG] Critical Bug When using TSNE with a precomputed distance euclidean matrix",
+      "body": "Describe the bug\n\nWhen I tring to use a precomputed distance matrix with TSNE method.  I found the result is different completely\nWhen Using euclidean method to calc distance. Bug Occur\nbut Using Cosine method.   Bug will be gone away\n\n```\nfrom sklearn.manifold import TSNE\nimport numpy as np …\n```",
+      "created": "2022-05-20T06:52:28Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23428",
+      "queue": false
+    },
+    {
+      "id": 23522,
+      "title": "Bayesian Ridge Regression",
+      "body": "Describe the bug\n\nUsing the Bayesian Ridge Regression with MultiOutputRegression(n_jobs=-1) consumes all the memory on the computer and the process dies. (Tested with 128G Ram + 128G Swap)",
+      "created": "2022-06-02T08:02:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23522",
+      "queue": false
+    },
+    {
+      "id": 23554,
+      "title": "passing cross validation data to custom score function in GridSearchCV",
+      "body": "Describe the workflow you want to enable\n\nCustom score function some time need the feature values also but there is no way we could do this .We can not the use same dataset which we have used for gridsearchcv ,reason is the data we sent will be splited into training and testing data and passed to score function …",
+      "created": "2022-06-07T04:52:30Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23554",
+      "queue": false
+    },
+    {
+      "id": 23707,
+      "title": "TSNE is broken in pyodide",
+      "body": "While testing `pyscript` and thus `pyodide`, it seems that `TSNE` is broken.\n\nThe reason is that we are specifically using 32 bits internally that do not work with `pyodide`.\nI think that we should make sure that `TSNE` preserve dtype in 64 bits and 32 bits without silently reducing the numerical precision. …",
+      "created": "2022-06-21T09:36:39Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23707",
+      "queue": false
+    },
+    {
+      "id": 23856,
+      "title": "KBinsDiscretizer fails inside GridSearchCV",
+      "body": "Describe the bug\n\nI am trying to create a pipeline, that first imputes the missing value in a specific column using KNN-Imputer, and then uses a column transformer to discretize a specific column with KBinsDiscrtizer. The pipeline fits/transforms perfectly, but when I put that into a grid search I get a ValueError. …",
+      "created": "2022-07-07T11:59:12Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23856",
+      "queue": false
+    },
+    {
+      "id": 23919,
+      "title": "Dealing with `missing_values` parameter in parameter validation",
+      "body": "While working on the parameter validation, we found that the `missing_values` will need more attention in the imputers.\n\nIndeed, we currently accept `pd.NA` as a sentinel and it cannot be easily included inline in the check since it will require checking that pandas are available if we want to use `pd.NA`. …",
+      "created": "2022-07-16T11:13:57Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/23919",
+      "queue": false
+    },
+    {
+      "id": 24409,
+      "title": "GridSearchCV does not seem to recognize whether estimators from StackingClassifier are fitted or not",
+      "body": "Describe the bug\n\nThere seems to be a bug with the combination of `GridSearchCV` and `StackingClassifier` when the parameter `cv` of  `StackingClassifier` is set to 'prefit'. With this option, the estimators of the `StackingClassifier` should be fitted before fitting the stacked model, and only the final_estimator …",
+      "created": "2022-09-09T13:50:18Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/24409",
+      "queue": false
+    },
+    {
+      "id": 24728,
+      "title": "How observations with sample_weight of zero influence the fit of HistGradientBoostingRegressor",
+      "body": "Describe the bug\n\nHello,\n\nI am trying to exclude some training observations by giving them a weight of zero through the \"sample_weights\" argument.\n\nAs I understand it, observations with a weight of 0 do not influence the training, so changes in their values should not affect the resulting model. However, this is not …",
+      "created": "2022-10-22T09:18:57Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/24728",
+      "queue": false
+    },
+    {
+      "id": 24776,
+      "title": "Early stopping criteria in TSNE set too high",
+      "body": "As I was benchmarking the scikit-learn TSNE implementation, I ran across a strange problem. I run my benchmarks on a large data set, ~1.3 million data points, can be downloaded from [link] This can be opened with\n\n```python\nwith utils.Timer(\"Loading data...\", verbose=True): …\n```",
+      "created": "2022-10-28T06:14:21Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/24776",
+      "queue": false
+    },
+    {
+      "id": 24877,
+      "title": "Inconsistency Between GridSearchCV/Lasso and LassoCV MSE Curve & Optimal Alpha",
+      "body": "Describe the bug\n\nGridSearchCV with Lasso provides a different MSE curve than LassoCV for small values of alpha (less than about 0.01 in the example below). For most random seeds, they provide the same optimal alpha, but for some seeds (like below), the inconsistency leads to different values.",
+      "created": "2022-11-09T17:24:44Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/24877",
+      "queue": false
+    },
+    {
+      "id": 24905,
+      "title": "Inconsistency between GridSearchCV 'roc_auc' scoring and roc_auc_score metric",
+      "body": "Describe the bug\n\nI am using GridSearchCV and obtaining different ROC_AUC scores. From my understanding of the documentation and source code, passing 'roc_auc' as a scorer uses the metric.roc_auc_score function. However, passing in the metric scorer and the string result in two different scores (0.833 and 1.0). …",
+      "created": "2022-11-12T22:51:06Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/24905",
+      "queue": false
+    },
+    {
+      "id": 24987,
+      "title": "[MAINT, Cython, Tree] Refactor 'sample_weight' double pointers to modern Cython memory views",
+      "body": "Summary\n\nIn [reference], it was brought up that to represent `sample_weight`, we should use a memory view instead of  a pointer. There is a considerable number of places that `sample_weight` is used. This should result in:\n\n1. reduced warnings in cython build (see [link]) …",
+      "created": "2022-11-19T17:26:34Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/24987",
+      "queue": false
+    },
+    {
+      "id": 25066,
+      "title": "`KMeans.predict` wrongly exposes a `sample_weight` argument",
+      "body": "Describe the issue linked to the documentation\n\nIt's more an UX issue than a documentation issue maybe ?\n\n`sample_weight` should not be passed to `predict`, weights of sample are not related to how far samples are from centers, which is what `predict` computes to find labels. `predict` output does not need …",
+      "created": "2022-11-29T10:54:42Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25066",
+      "queue": false
+    },
+    {
+      "id": 25187,
+      "title": "Early Stopping for GridSearchCV, RandomizedSearchCV",
+      "body": "Describe the workflow you want to enable\n\n- I have a custom model implementing the BaseEstimator, for which I am using scikit-learn's hyperparameter searches.\n- I am running an exhaustive grid search, all possible parameters for my model. …",
+      "created": "2022-12-13T15:21:08Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25187",
+      "queue": false
+    },
+    {
+      "id": 25210,
+      "title": "ENH partial_dependece plot for HistGradientBoosting estimator fitted with `sample_weight`",
+      "body": "Describe the workflow you want to enable\n\nAs partial dependence of a model at a point [is defined as an expectation]([link]), it should respect `sample_weight` if someone wishes to use it (for instance, when you know your `X` does not follow the distribution you are interested in). …",
+      "created": "2022-12-19T07:33:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25210",
+      "queue": false
+    },
+    {
+      "id": 25231,
+      "title": "sample_weight parameter in KBinsDiscretizer with kmeans strategy",
+      "body": "Discussed in [link]\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **glevv** December 19, 2022</sup>\nWould adding `sample_weight` support when `strategy='kmeans'` make sense?</div>\n\nCould be useful to give smaller `sample_weight` to outliers so they will have less influence on ssq in KMeans.",
+      "created": "2022-12-24T15:05:55Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25231",
+      "queue": false
+    },
+    {
+      "id": 25253,
+      "title": "AttributeError: 'GridSearchCV' object has no attribute 'best_estimator_'",
+      "body": "Describe the bug\n\nI'm trying to tune my model using the Grid search model in [redacted] notebook. In order to benefit from the GPU, I used this package hummingbird-ml. Thanks in advance\n\nHowever, I get the following issue:\n\n> AttributeError: 'GridSearchCV' object has no attribute 'best_estimator_'\n\nHere is my code: …",
+      "created": "2022-12-29T16:26:00Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25253",
+      "queue": false
+    },
+    {
+      "id": 25365,
+      "title": "sklearn.set_config(transform_output=\"pandas\") breaks TSNE embeddings",
+      "body": "Describe the bug\n\nTSNE doesn't work when the [global config is changed to pandas.]([link])\n\nI tracked down this bug in the sklearn codebase. The issue is here: [link] …",
+      "created": "2023-01-11T23:36:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25365",
+      "queue": false
+    },
+    {
+      "id": 25405,
+      "title": "Feature request: for GridSearchCV and RandomizedSearchCV, add a kwarg for a preprocessing step after CV splits have been made",
+      "body": "Describe the workflow you want to enable\n\nSee solution",
+      "created": "2023-01-16T08:29:21Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25405",
+      "queue": false
+    },
+    {
+      "id": 25607,
+      "title": "Ordinal encoder not encoding missing values as np.nan",
+      "body": "Describe the bug\n\nThe documentation for OrdinalEncoder states that the default encoded_missing_value value is np.nan but when I run the encoder, it replace missing values with -9223372036854775808. The same behaviour is seen even if I manually specify the argument to be np.nan. The same behaviour is also seen for the …",
+      "created": "2023-02-14T14:03:54Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25607",
+      "queue": false
+    },
+    {
+      "id": 25825,
+      "title": "GridSearchCV instant model convergence upon using many parameters",
+      "body": "Describe the bug\n\nI am using `sklearn.model_selection.GridSearchCV` combined with a tensorflow/keras model wrapped using `scikeras.wrappers.KerasClassifier`. The image dataset used for classification can be downloaded [here]([link]).",
+      "created": "2023-03-12T11:45:45Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25825",
+      "queue": false
+    },
+    {
+      "id": 25906,
+      "title": "Use sample_weight when validating LogisticRegressionCV",
+      "body": "Metadata Routing [link] will add much needed support for taking into account sample_weight when cross-validating. However, the current implementation of LogisticRegressionCV doesn't seem to be taking advantage of this:\n\n[link] …",
+      "created": "2023-03-19T08:45:42Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/25906",
+      "queue": false
+    },
+    {
+      "id": 26248,
+      "title": "Add sample_weight parameter to OneHotEncoder.fit(...)",
+      "body": "Describe the workflow you want to enable\n\nI have a dataset with huge number of duplicates - so in order to speed-up learning process I prefer to remove these duplicates and pass `sample_weight=duplicate_counts` to the `fit(..)` method of estimator. I override the `fit(..)` method of estimator and remove duplicates in …",
+      "created": "2023-04-21T15:31:21Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26248",
+      "queue": false
+    },
+    {
+      "id": 26395,
+      "title": "GridSearchCV support callback for MLFlow",
+      "body": "Describe the workflow you want to enable\n\nI would like to save off the results of all runs in GridSearchCV to MLFlow.  MLFlow \n\n```python\nfor param in params:\n    with mlflow.start_run():\n        est = ElasticNet(**param)\n        est.fit(train_x, train_y)\n        metrics = est.score(test_x, test_y) …\n```",
+      "created": "2023-05-18T14:10:58Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26395",
+      "queue": false
+    },
+    {
+      "id": 26401,
+      "title": "Numpy Array Error when Training LogisticRegressionCV",
+      "body": "Describe the bug\n\nWhen I attempt to train LogisticRegressionCV, I get the error: setting an array element with a sequence. The requested array has an inhomogeneous shape after 2 dimensions. The detected shape was (5, 10) + inhomogeneous part.\n\nThe inputs to LogisticRegressionCV are: …",
+      "created": "2023-05-19T02:51:59Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26401",
+      "queue": false
+    },
+    {
+      "id": 26472,
+      "title": "Conflict assigning unique session to joblib processes in GridSearchCV",
+      "body": "Describe the bug\n\nKernel is freezing when `n_jobs` is not `None` and a wrong parameter is passed to an estimator inside a grid/random search.\nVSCode raises an error, but jupyter notebooks just appear to be running thought they are not.",
+      "created": "2023-05-31T14:31:27Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26472",
+      "queue": false
+    },
+    {
+      "id": 26524,
+      "title": "GridSearchCV for neural networks that allows evaluation of the validation set after every epoch",
+      "body": "Describe the workflow you want to enable\n\nI would like to be able to perform a grid search of hyperparemeters for a neural network using crossvalidation such as with GridSearchCV. I was able to set everything up in Scikit-Learn and the KerasRegressor wrapper but I then found out that my model was not evaluating on the …",
+      "created": "2023-06-06T16:44:09Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26524",
+      "queue": false
+    },
+    {
+      "id": 26532,
+      "title": "Add tqdm integration for progress tracking in GridSearchCV",
+      "body": "Describe the workflow you want to enable\n\nI believe it would be beneficial to integrate tqdm into GridSearchCV for more detailed and user-friendly progress tracking. While the verbose parameter provides some information, a progress bar could give users a better sense of how long the process will take. This could be …",
+      "created": "2023-06-07T14:42:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26532",
+      "queue": false
+    },
+    {
+      "id": 26755,
+      "title": "Error when KMeans ._init_centroids is used with sample_weight=None",
+      "body": "Describe the bug\n\nA new parameter `sample_weight` has been added in `KMeans ._init_centroids`\n[link]\n\n`sample_weight` is not checked, so default value None raises an error.",
+      "created": "2023-07-03T10:56:18Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26755",
+      "queue": false
+    },
+    {
+      "id": 26793,
+      "title": "Handle np.nan / missing values in SplineTransformer",
+      "body": "I think it would be quite natural to add an option to `SplineTransformer` to accept inputs with missing values as follows:\n\n- `handle_missing=\"error\"` the default (keep current behavior) …",
+      "created": "2023-07-07T07:08:51Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26793",
+      "queue": false
+    },
+    {
+      "id": 26794,
+      "title": "Handle np.nan / missing values in KBinsDiscretizer",
+      "body": "Especially when the output is one-hot encoded, it would be quite natural to encode missing values as zeros or add an extra missingness indicator feature.\n\nRelated to:\n\n- [link]",
+      "created": "2023-07-07T07:11:45Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26794",
+      "queue": false
+    },
+    {
+      "id": 26848,
+      "title": "Ridge and RidgeCV has different result even if alpha is the same",
+      "body": "Describe the bug\n\n(From discussion in [link])\n\nIn one of my dataset, I try to specify only one value in alphas in RidgeCV, and expects RidgeCV should give me the same result as using Ridge with same alpha value. But it would not (see the code and output below). And the RidgeCV result seems abnormal. …",
+      "created": "2023-07-17T18:59:24Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26848",
+      "queue": false
+    },
+    {
+      "id": 26925,
+      "title": "[DOCS] Missing values are now supported in Decision Trees",
+      "body": "v1.3 of scikit-learn introduced some missing value support as evident in the same documentation [file]([link]) later on but it still states in the beginning of the dos that missing values are [\"not supported in this module\"]([link]). I think it would be fine to just remove that sentence or reference the section …",
+      "created": "2023-07-28T13:10:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/26925",
+      "queue": false
+    },
+    {
+      "id": 27117,
+      "title": "Add sample_weight support to binning in HGBT",
+      "body": "Use `sample_weight` in the binning of `HistGradientBoostingClassifier` and `HistGradientBoostingRegressor`, or allow it via an option.\n\nCurrently, sample weights are ignored in the `_BinMapper`.\n\nSome more context and history summarized by [redacted] [here]([link]): …",
+      "created": "2023-08-20T15:24:06Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27117",
+      "queue": false
+    },
+    {
+      "id": 27285,
+      "title": "Weighted ridge regression regularization variable is dependent on sample weight magnitude",
+      "body": "Describe the issue linked to the documentation\n\nWhen doing weighted ridge regression, the value of the regularization parameter for a particular solution is dependent on the sample weight vector due to scaling in the implementation.  Scaling should either be according to the weighted average instead of just a simple …",
+      "created": "2023-09-04T04:49:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27285",
+      "queue": false
+    },
+    {
+      "id": 27609,
+      "title": "Add a version of `GenericUnivariateSelect`/`SelectPercentile`/`SelectKBest` that allows input of X with missing values and `y=None`.",
+      "body": "Describe the workflow you want to enable\n\n- Select features by the percentage of missing values of X\n- Select features only by statistical properties of X before y is available",
+      "created": "2023-10-18T02:28:59Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27609",
+      "queue": false
+    },
+    {
+      "id": 27679,
+      "title": "NSE Equation used for R2",
+      "body": "[link]\n\nThe equation used for the R2 score is rather that of the [Nash–Sutcliffe model efficiency coefficient (NSE)]([link]) by [Nash & Sutcliffe (1970)]([link])90255-6).\n\nReference:\n- Nash, J.E., Sutcliffe, J.V., 1970. River flow forecasting through conceptual models part …",
+      "created": "2023-10-28T04:40:20Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27679",
+      "queue": false
+    },
+    {
+      "id": 27682,
+      "title": "MAINT Directly `cimport` interfaces from `std::algorithm`",
+      "body": "Some Cython implementations use interfaces from the standard library of C++, namely `std::algorithm::move` and `std::algorithm::fill` from [`std::algorithm`]([link]).\n\nBefore Cython 3, those interfaces had to be imported directly using the verbose syntax from Cython:\n - [link]\n - [link] …",
+      "created": "2023-10-29T09:12:43Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27682",
+      "queue": false
+    },
+    {
+      "id": 27683,
+      "title": "Typo at documentation of RandomForestRegressor",
+      "body": "Hello,\n\nis there a typo at the doc. description of the RandomForestRegressor? It states that the fitting of the data is done using \"classifying decision trees\" where it should be saying *regressor* decision trees.\n\nsee:\n[link]",
+      "created": "2023-10-30T09:17:58Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27683",
+      "queue": false
+    },
+    {
+      "id": 27690,
+      "title": "scikit learn project runnable on pycharm but not on vscode?",
+      "body": "Describe the bug\n\nHello,\n\nI recently created a python project using scikit learn on PyCharm. First, I followed the sample code on official website\n`from sklearn import linear_model` and moved on to rest of the code. …",
+      "created": "2023-10-31T03:47:45Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27690",
+      "queue": false
+    },
+    {
+      "id": 27692,
+      "title": "Typo error in readme file",
+      "body": "Describe the issue linked to the documentation\n\nFound a small typo error under the readme file.\nThe text mentions \"If you already have a working installation of numpy and scipy,\" but it should be \"If you already have a working installation of NumPy and SciPy,\" with \"NumPy\" and \"SciPy\" capitalized correctly. …",
+      "created": "2023-10-31T14:28:29Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27692",
+      "queue": false
+    },
+    {
+      "id": 27695,
+      "title": "pipeline using FunctionTransformer with feature_names_out=... fails when applied to dataframe argument",
+      "body": "Describe the bug\n\n(based on this stackoverflow question: [link])\n\nI have a simple sklearn (1.3.1) pipeline where the first step is renaming its input features, so I implemented feature_names_out as below.  If I fit the pipeline on a numpy array using `p.fit_transform(df.values)`, everything is fine and it reports …",
+      "created": "2023-10-31T14:57:34Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27695",
+      "queue": false
+    },
+    {
+      "id": 27696,
+      "title": "DecisionTreeClassifier does not support 'auto' as an option for max_features",
+      "body": "Describe the bug\n\nI was using scikit-learn version 1.3.2, trying to fit a DecisionTreeClassifier to my data, and I got an error that the option 'auto' was invalid. …",
+      "created": "2023-10-31T17:06:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27696",
+      "queue": false
+    },
+    {
+      "id": 27703,
+      "title": "Add clustering score?",
+      "body": "Describe the workflow you want to enable\n\nI want to reproduce a paper that uses clustering score to measure the goodness of clustering.\nI think they should be using adjusted rand index, but they use cluster accuracy.",
+      "created": "2023-11-02T02:02:54Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27703",
+      "queue": false
+    },
+    {
+      "id": 27708,
+      "title": "Iris Dataset Wrong Values.",
+      "body": "Describe the bug\n\nThere are three incorrect values in the Iris dataset, as follows:\n\n(Instances from: [link])\n\nIn Row 36, the 4th feature is recorded as 0.2 instead of 0.1.\nIn Row 39, the 2nd feature is noted as 3.6 instead of 3.1.\nIn Row 39, the 3rd feature is documented as 1.4 instead of 1.5. …",
+      "created": "2023-11-02T12:56:30Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27708",
+      "queue": false
+    },
+    {
+      "id": 27711,
+      "title": "BUG: Buffer dtype mismatch on Windows and NumPy 2.0",
+      "body": "Describe the bug\n\nRecent [Azure CI failure for MNE-Python]([link]) shows a NumPy 2.0 incompatibility with sklearn, both installed via \n```\n\tpython -m pip install --only-binary \":all:\" --extra-index-url \"[link] \"numpy>=2.0.0.dev0\" \"scipy>=1.12.0.dev0\" scikit-learn matplotlib\n```",
+      "created": "2023-11-02T16:04:56Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27711",
+      "queue": false
+    },
+    {
+      "id": 27725,
+      "title": "BUG: pytest giving UnicodeDecodeError on Windows machine",
+      "body": "Describe the bug\n\nWhen running the test suite on my Windows machine, I get the following error:\n```\nUnicodeDecodeError: 'gbk' codec can't decode byte 0xb8 in position 4836: illegal multibyte sequence\n```\n\n[link] …",
+      "created": "2023-11-04T16:41:22Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27725",
+      "queue": false
+    },
+    {
+      "id": 27726,
+      "title": "Wrong NDCG\\DCG calculation",
+      "body": "Describe the bug\n\nI try to calculate NDCG of a binary recommendations.\nI assume the two lists are ordered by relevance.\nSo, `y_true=[1,1,1,1]` means that all the recommendations are valid.\nand `y_pred=[1,1,1,0]` means that all the top-3 recommendations are valid, but the last one isn't. …",
+      "created": "2023-11-05T20:50:28Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27726",
+      "queue": false
+    },
+    {
+      "id": 27737,
+      "title": "Clarify docstring on HistGradientBoostingRegressor regarding monotonic_cst",
+      "body": "Hi scikit team! Enormous fan of all you do 🙏\n\nI'm thinking about opening a small PR and would love your thoughts.\n\nThe docs/docstring on `HistGradientBoostingRegressor` [have the following note]([link]) about the argument `monotonic_cst`: \"The constraints are only valid for binary classifications and hold over the …",
+      "created": "2023-11-07T00:26:56Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27737",
+      "queue": false
+    },
+    {
+      "id": 27740,
+      "title": "HalvingGridSearchCV should not care about parameter-grid layout but apparently does",
+      "body": "Describe the bug\n\nI have two parameter-grid layouts, both specifying the exact same set of configurations. The difference is that the choices are listed in a different order, e.g., [False, True] versus [True, False]. My understanding is that this should not matter given that HalvingGridSearchCV tries all …",
+      "created": "2023-11-07T17:36:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27740",
+      "queue": false
+    },
+    {
+      "id": 27741,
+      "title": "Make an instance of ColumnTransformer pass the common test",
+      "body": "Describe the bug\n\nNot sure if `check_estimator` is appropriate to use with transformers, but `ColumnTransformer` inherits from `BaseEstimator`, so I'm assuming so. …",
+      "created": "2023-11-07T19:07:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27741",
+      "queue": false
+    },
+    {
+      "id": 27747,
+      "title": "kNN accuracy on the entire training set (implicit leave-one-out cross-validation) using KNeighborsClassifier",
+      "body": "Describe the workflow you want to enable\n\nI often need to compute kNN accuracy on the entire dataset `(X, y)`, i.e. the accuracy when for every point we find its $k$ nearest neighbors and do the kNN class prediction. Implicitly, it's a leave-one-out cross-validation procedure. This is currently impossible to do …",
+      "created": "2023-11-07T22:22:43Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27747",
+      "queue": false
+    },
+    {
+      "id": 27749,
+      "title": "Add handle_missing and handle_unknown options to TargetEncoder",
+      "body": "Describe the workflow you want to enable\n\nThis issue has a similar proposition then [reference], in which is discussed the addition of `handle_missing` and `handle_unknown` from `OrdinalEncoder`  in  `category_encoders` library. The justification for it is that we should allow users to treat the NaN values as they …",
+      "created": "2023-11-08T03:47:17Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27749",
+      "queue": false
+    },
+    {
+      "id": 27751,
+      "title": "Groups in BaggingRegressor",
+      "body": "Describe the workflow you want to enable\n\nIt would be nice if we could control how random indices are created with groups in BaggingRegressor. As far as I can tell, BaggingRegressor will select sub samples u.a.r. with/without replacement. …",
+      "created": "2023-11-08T04:10:44Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27751",
+      "queue": false
+    },
+    {
+      "id": 27752,
+      "title": "cross_validate error? when processing regression estiamtor.",
+      "body": "Describe the bug\n\nThe test_score return  by cross_validate is not equal to the estimator.score() function.\n![image]([link])\nI know test_score is not exactly equal to svr[0].score(X,y), but the results are too different. …",
+      "created": "2023-11-08T10:17:55Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27752",
+      "queue": false
+    },
+    {
+      "id": 27753,
+      "title": "help support",
+      "body": "Describe the bug\n\ni'm using pycaret with scikit-learn but it only uses scikit-learn 1.2.2.\ncould anyone send a pull-request with changes to support scikit-learn 1.3 ?\n[link]",
+      "created": "2023-11-08T11:49:47Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27753",
+      "queue": false
+    },
+    {
+      "id": 27754,
+      "title": "`check_estimator`s `check_estimators_pickle` fails on Prescott architecture",
+      "body": "Describe the bug\n\nOn machines with the Prescott architecture, tests using `check_estimator` unexpectedly fail due to [reference], which forces `aligned=True`. To my mind, this makes little sense as an estimator cannot be aligned which only makes sense for simple arrays. …",
+      "created": "2023-11-08T16:45:52Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27754",
+      "queue": false
+    },
+    {
+      "id": 27756,
+      "title": "SystemError: initialization of beta_ufunc raised unreported exception",
+      "body": "Describe the bug\n\nI have a 2D array of points and I want to cluster it. I have used the DBSCAN method. The main function is in C++ and the DBSCAN method is in Python. I have written an interface between both. The code is running fine but it gives a segmentation fault error when I run it to check memory leaks using …",
+      "created": "2023-11-09T01:14:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27756",
+      "queue": false
+    },
+    {
+      "id": 27764,
+      "title": "conda.core.link:_execute(945): An error occurred while installing package 'defaults::scikit-learn-1.2.0-py39hd77b12b_0'",
+      "body": "![d34ea4783a1551919fb2058dab2cc29]([link])\n\nDoes anyone know how to deal with this error? I’m using the Windows system, miniconda. I’ve tried all versions, but the error is the same.",
+      "created": "2023-11-11T13:12:17Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27764",
+      "queue": false
+    },
+    {
+      "id": 27767,
+      "title": "EFF Reduce the size of shared objects of the C-extensions generated by Cython",
+      "body": "Context\n\nscikit-learn uses C-extensions in critical part of its implementations via Cython.\n\nEach C-entension is build from one or several Cython translation unit (a `.pyx` file with a potential `.pxd` companion file). …",
+      "created": "2023-11-12T20:26:26Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27767",
+      "queue": false
+    },
+    {
+      "id": 27768,
+      "title": "Is the MSE Criterion of DecisionTreeRegressor right ?",
+      "body": "Discussed in [link]\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **IceCapriccio** November 13, 2023</sup>\n```py\n    cdef int init(\n        self,\n        const DOUBLE_t[:, ::1] y,\n        const DOUBLE_t[:] sample_weight,\n        double weighted_n_samples,\n        const SIZE_t[:] sample_indices, …\n```",
+      "created": "2023-11-13T04:55:47Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27768",
+      "queue": false
+    },
+    {
+      "id": 27775,
+      "title": "DOC: incorrect rendering for d(\\\\cdot, \\\\cdot)",
+      "body": "Describe the issue linked to the documentation\n\nDocumentation for [ExpSineSquared gaussian process kernel]([link]) displays d(\\\\cdot, \\\\cdot) as d(cdot, cdot)\n\n![Screenshot 2023-11-13 08 59 48]([link])\n\nhowever, it is supposed to be rendered as d(., .) , see e.g. [RBF kernel]([link]). …",
+      "created": "2023-11-13T14:02:26Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27775",
+      "queue": false
+    },
+    {
+      "id": 27776,
+      "title": "HDBSCAN's `max_cluster_size` parameter has no effect",
+      "body": "Describe the bug\n\nI am trying to apply HDBSCAN to a dataset in order to find clusters with a certain maximum size (e.g. 5), but the max_cluster_size parameter is not working (i.e. the result contains clusters bigger than 5). …",
+      "created": "2023-11-13T14:43:31Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27776",
+      "queue": false
+    },
+    {
+      "id": 27777,
+      "title": "HuberRegressor failed with ABNORMAL_TERMINATION_IN_LNSRCH on simple dataset",
+      "body": "Describe the bug\n\nsklearn linear_model HuberRegressor fails with a very simple dataset. \n\nThe code below fails with ValueError: HuberRegressor convergence failed: l-BFGS-b solver terminated with ABNORMAL_TERMINATION_IN_LNSRCH",
+      "created": "2023-11-14T07:30:31Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27777",
+      "queue": false
+    },
+    {
+      "id": 27778,
+      "title": "check_regressor_multioutput does not allow np.float32 predictions",
+      "body": "Describe the bug\n\nWhen testing my scikit-learn interface for my NN regressor, `check_regressor_multioutput` fails with an\n`AssertionError: Multioutput predictions by a regressor are expected to be floating-point precision. Got float32 instead` …",
+      "created": "2023-11-14T10:32:31Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27778",
+      "queue": false
+    },
+    {
+      "id": 27782,
+      "title": "Floating Point Precision in RandomForestClassifier is only `1e-7` despite `numpy.float64`",
+      "body": "Describe the bug\n\nWhen training the classifier, the precision is only about `1e-7`.\n\nThis is true even when the `train_X` is of data type `numpy.float64`.",
+      "created": "2023-11-14T20:16:48Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27782",
+      "queue": false
+    },
+    {
+      "id": 27783,
+      "title": "AgglomerativeClustering unexpected clustering",
+      "body": "Describe the bug\n\nWhen clustering the provided data set with sklearn.clusters.AgglomerativeClustering, we receive an unexpected output. Clusters are not formed as expected. For details see below.",
+      "created": "2023-11-14T20:20:16Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27783",
+      "queue": false
+    },
+    {
+      "id": 27788,
+      "title": "AgglomerativeClustering not using cache",
+      "body": "Describe the bug\n\nHi,\nWhen trying to run `AgglomerativeClustering` on a precomputed distance matrix, cache is not used. \nTried both `memory='path/to/somewhere'` and `memory=joblib.Memory('path/to/somewhere')`\nCache directory is created, and filled with some 20kb of code, but not the tree/ any large files. …",
+      "created": "2023-11-15T14:30:11Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27788",
+      "queue": false
+    },
+    {
+      "id": 27794,
+      "title": "Typo in linear_model/_logistic.py line 425",
+      "body": "Describe the bug\n\n[link]\n\nCode says `if solver in \"lbfgs\"`, presumably should be `if solver == \"lbfgs\"`.",
+      "created": "2023-11-17T01:26:45Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27794",
+      "queue": false
+    },
+    {
+      "id": 27795,
+      "title": "Enable parallel sklearn.feature_selection.mutual_info_regression",
+      "body": "Describe the workflow you want to enable\n\nI can raise the PR if someone is willing to review and potentially merge.\n```\nfrom sklearn.feature_selection import mutual_info_regression\nmutual_info = mutual_info_regression(X, y, n_jobs = -1)\n```",
+      "created": "2023-11-17T02:28:16Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27795",
+      "queue": false
+    },
+    {
+      "id": 27806,
+      "title": "BUG: pytest error when loading conftest (seemingly platform-specific)",
+      "body": "Describe the bug\n\nI'm seeing errors on my Windows machine when running `pytest` (does not work with only `pytest`, and does not work for directories that has `conftest.py`). This seems to be a platform-specific problem, since CI is not complaining. I investigated a bit and found [link] but it doesn't look like …",
+      "created": "2023-11-19T06:28:18Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27806",
+      "queue": false
+    },
+    {
+      "id": 27808,
+      "title": "TransformedTargetRegressor with Early Stopping: transforming user-supplied validation sets in fit_params, too",
+      "body": "Describe the workflow you want to enable\n\nMany advanced regressors (CatBoost, XGBoost, LightGBM to name a few) support providing custom early stopping dataset(s) to their **fit** methods. Not all of them have scalar eval_fraction parameters, like GradientBoostingRegressor; even if they would, sometimes there is really …",
+      "created": "2023-11-20T00:13:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27808",
+      "queue": false
+    },
+    {
+      "id": 27814,
+      "title": "RandomForestRegressor having problem with integer-values targets: The type of target cannot be used to compute OOB estimates",
+      "body": "Describe the bug\n\nWhen having:\n- RandomForestRegressor\n- Multiple targets\n- integer values only (e.g., 1.0, 2.0, 3.0, ...) in the targets\n- oob_score=True\n\nThe check in `BaseForest` will raise the error:\n\n``` …\n```",
+      "created": "2023-11-20T18:08:17Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27814",
+      "queue": false
+    },
+    {
+      "id": 27819,
+      "title": "Is it a good idea to have different definitions of cluster radius for BIRCH?",
+      "body": "Describe the workflow you want to enable\n\nI want to enable different definitions of cluster radius, i.e., `threshold`, for `BIRCH` clustering algorithm implemented in scikit-learn. The cluster radius, i.e., `threshold` is arguably one of the most important parameters for `BIRCH` to decide how to cluster data, and it …",
+      "created": "2023-11-21T06:49:07Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27819",
+      "queue": false
+    },
+    {
+      "id": 27820,
+      "title": "Issue with MeanShift?",
+      "body": "Describe the bug\n\nSince I updated to python 3.11, Meanshift through me an error....",
+      "created": "2023-11-21T14:26:09Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27820",
+      "queue": false
+    },
+    {
+      "id": 27829,
+      "title": "Different HDBSCAN clusters from scikit-learn and scikit-learn-contrib packages",
+      "body": "Describe the bug\n\nThe `HDBSCAN()` functions provided by [scikit-learn-contrib/hdbscan]([link]) and this package can give different clustering results, e.g. when using the **`cluster_selection_epsilon`** parameter.",
+      "created": "2023-11-22T22:10:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27829",
+      "queue": false
+    },
+    {
+      "id": 27839,
+      "title": "LocalOutlierFactor might not work with duplicated samples",
+      "body": "This an investigation from the discussion in [link]\n\n`LocalFactorOutlier` might be difficult to use when there are duplicate values larger then `n_neighbors`. In this case, the distance for these neighbors is `0`, meaning that the local reachibility density is therefore infinite (or in the algorithm `1 / 1e-10`). The …",
+      "created": "2023-11-24T16:21:55Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27839",
+      "queue": false
+    },
+    {
+      "id": 27843,
+      "title": "set_output doesn't work for inverse_transform method",
+      "body": "Describe the bug\n\nUsing `set_output(transfrom=\"pandas\")` doesn't return a pandas dataframe for the StandardScaler's `inverse_transform` method.",
+      "created": "2023-11-25T14:22:35Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27843",
+      "queue": false
+    },
+    {
+      "id": 27848,
+      "title": "Contraction Clustering (RASTER): A very fast and parallelizable clustering algorithm",
+      "body": "Describe the workflow you want to enable\n\nRASTER is a very fast clustering algorithm that runs in linear time, uses constant memory, and only requires a single pass. The relevant package is `cluster`.",
+      "created": "2023-11-26T15:25:29Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27848",
+      "queue": false
+    },
+    {
+      "id": 27849,
+      "title": "Ridge replacement for normalize=True gives different results",
+      "body": "> I will look more closely next week but even this breaks:\n\n> \n> ```python\n> from sklearn.datasets import make_regression\n> from sklearn import linear_model\n> from sklearn.pipeline import make_pipeline\n> from sklearn.preprocessing import StandardScaler\n> \n> X, y, w = make_regression( …\n```",
+      "created": "2023-11-26T17:55:02Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27849",
+      "queue": false
+    },
+    {
+      "id": 27869,
+      "title": "Clarification and Improvement Suggestions for OrdinalEncoder Input and Output",
+      "body": "Describe the workflow you want to enable\n\nHi there,\n\nI'm relatively new to working with scikit-learn, and as I delve into it, a couple of aspects of the `OrdinalEncoder` have raised questions for me regarding its functionality and design. I'd appreciate some insights and perhaps a bit of clarification: …",
+      "created": "2023-11-29T11:42:21Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27869",
+      "queue": false
+    },
+    {
+      "id": 27871,
+      "title": "Minor issue in the \"Compare Stochastic learning strategies for MLPClassifier\" example",
+      "body": "Describe the issue linked to the documentation\n\nThe example [Compare Stochastic learning strategies for MLPClassifier]([link]) has a minor issue on the plots, specifically the legends of \"inv-scaling with momentum\" and \"inv-scaling with Nesterov's momentum\" are the opposite.",
+      "created": "2023-11-29T16:14:48Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27871",
+      "queue": false
+    },
+    {
+      "id": 27873,
+      "title": "RFC Unify old GradientBoosting estimators and HGBT",
+      "body": "Current situation\n\nWe have the unfortunate situation to have 2 different versions of gradient boosting, the old estimators ([`GradientBoostingClassifier`]([link]) and `GradientBoostingRegressor`) as well as the new ones using binning and histogram strategies similar to LightGBM …",
+      "created": "2023-11-29T17:53:48Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27873",
+      "queue": false
+    },
+    {
+      "id": 27876,
+      "title": "HDBSCAN: Remove centroids_ attribute from API documentation",
+      "body": "Describe the issue linked to the documentation\n\nThe API documentation of `HDBSCAN` on the [scikit-learn website]([link]) lists `centroids_` as an attribute. However, this is not a valid attribute for `HDBSCAN` nor its parent classes `ClusterMixin` and `BaseEstimator` (scikit-learn Version 1.3.0).",
+      "created": "2023-11-30T08:11:00Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27876",
+      "queue": false
+    },
+    {
+      "id": 27879,
+      "title": "Pandas Copy-on-Write mode should be enabled in all tests",
+      "body": "Describe the bug\n\nPandas COW will be enabled by default in version 3.0.\nFor example, today I just found that `TargetEncoder` doesn't work properly with it enabled.\nThere are probably many other examples that could be uncovered by testing.",
+      "created": "2023-11-30T16:54:28Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27879",
+      "queue": false
+    },
+    {
+      "id": 27880,
+      "title": "DOC replace MAPE in lagged features example",
+      "body": "A few improvements could be made on the new example of [reference]:\n\n- Mean absolute percentage error (MAPE) is used quite a lot. I propose to replace it, in particular if predicting/forecasting the mean value. Note that MAPE is optimized by the median of a distribution with pdf propotional to $\\frac{f(y)}{y}$, where …",
+      "created": "2023-11-30T18:38:30Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27880",
+      "queue": false
+    },
+    {
+      "id": 27881,
+      "title": "[RFC] Leaf Level Variance in Multi Output Decision Trees",
+      "body": "Describe the workflow you want to enable\n\nFor single output RFR trained with the squared error criterion the impurity of the leaves can be used as a crude but useful estimate of the aleatoric uncertainty. In the multi output case the impurity is the sum over outputs hence this is no longer possible to estimate.",
+      "created": "2023-11-30T23:58:56Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27881",
+      "queue": false
+    },
+    {
+      "id": 27882,
+      "title": "[RFC] Varying the number of outputs considered for splitting in Multi Output Decision Trees",
+      "body": "Describe the workflow you want to enable\n\nOne strength of RFRs is that they are incredibly robust and therefore provide a strong baseline for many tasks without needing to consider normalization or scaling of either the inputs or outputs. In the case of multi-output RFRs this robustness towards the output space goes …",
+      "created": "2023-12-01T00:10:10Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27882",
+      "queue": false
+    },
+    {
+      "id": 27887,
+      "title": "sklearn.linear_model.lars_path_gram ONLY accepts Xy to be of shape (n_features,) and NOT (n_features, n_targets)",
+      "body": "Describe the bug\n\nThe [documentation]([link]) says lars_path_gram accepts Xy to be _\"array-like of shape (n_features,) or (n_features, n_targets)\"_. \n![WechatIMG671]([link]) …",
+      "created": "2023-12-02T03:30:09Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27887",
+      "queue": false
+    },
+    {
+      "id": 27893,
+      "title": "sklearn.cluster.HDBSCAN shape error when making medoids with precomputed metric",
+      "body": "Describe the bug\n\nWhen fitting with HDBSCAN with metric=\"precomputed\" and store_centers='medoid', it would raise the ValueError\n`ValueError: Precomputed metric requires shape (n_queries, n_indexed). Got (11, 300) for 11 indexed.` …",
+      "created": "2023-12-04T03:17:08Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27893",
+      "queue": false
+    },
+    {
+      "id": 27894,
+      "title": "Use SYRK instead of GEMM in pairwise distance",
+      "body": "Discussed in [link]\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **darshanp4** November 30, 2023</sup>\nHello \n\nI was checking the DBSCAN algo , where mostly computing pairwise distance it use -2X*X**T, so for this operation currently sklearn uses the blas _gemm. where it consuming much time. If we can …",
+      "created": "2023-12-04T03:34:48Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27894",
+      "queue": false
+    },
+    {
+      "id": 27903,
+      "title": "allow_nan tag in Pipelines",
+      "body": "Unfortunately, our tag system for allowing nans does not work with pipelines. Lets say we have a pipeline with two steps and the final step does not accept nans:\n\n1. If the first step is an Imputer, then the pipeline accept nans. For example: `make_pipeline(SimpleImputer(), LogisticRegression())` …",
+      "created": "2023-12-05T13:22:50Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27903",
+      "queue": false
+    },
+    {
+      "id": 27905,
+      "title": "Ensure predictions sparse before `sp.hstack` in `ClassifierChain`",
+      "body": "We use `sp.hstack` in a number of places in `ClassifierChain` where we may be stacking sparse with dense, e.g.,:\n\n[link]\n\nand\n\n[link]\n\nAFAICT it seems stacking a sparse with dense via `sp.hstack` gives you a sparse array (even though `sp.hstack` is not documented to support dense):\n\n```bash …\n```",
+      "created": "2023-12-06T04:14:18Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27905",
+      "queue": false
+    },
+    {
+      "id": 27907,
+      "title": "Dummy estimators don't have the `feature_names_in_` nor `n_features_in_` attributes",
+      "body": "Describe the bug\n\n`DummyClassifier` and `DummyRegressor` estimators don't have the `feature_names_in_` nor `n_features_in_` attributes. The reason is that they don't call `self._validate_data` during `fit` like other estimators do.",
+      "created": "2023-12-06T12:52:49Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27907",
+      "queue": false
+    },
+    {
+      "id": 27917,
+      "title": "Check that we have the default changed for the 1.4 release",
+      "body": "I just observe that we didn't change the default of the default solver in `QuantileRegressor` during a lecture.\n\nApparently this was not associated with a `# TODO(1.4)` so we should make a pass to be sure that we don't have any remaining default or deprecation changes.\n\nJust a note to not forget about it.",
+      "created": "2023-12-08T13:31:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27917",
+      "queue": false
+    },
+    {
+      "id": 27927,
+      "title": "`classification_report` gives micro averages when `labels` is a superset of the observed labels",
+      "body": "Describe the bug\n\nWhen the value of the `labels` parameter is a superset of all observed classes in `y_true` and `y_pred`, `classification_report()` gives separate macro average values for precision, recall, and F1, although according to [the documentation]([link]) this should only be done when `labels` is a subset of …",
+      "created": "2023-12-10T01:42:40Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27927",
+      "queue": false
+    },
+    {
+      "id": 27928,
+      "title": "LASSO Solve badly when alpha is extremely small",
+      "body": "Describe the bug\n\nThere are 2 problem:\n\n- when `tol=1e-4`(default), the solver does not give a warning when it solved badly.\n- when `alpha` is extrimely small (like 1e-8), the solver could not find solution properly.",
+      "created": "2023-12-10T05:00:33Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27928",
+      "queue": false
+    },
+    {
+      "id": 27930,
+      "title": "PR proposal to solve \"Bunch object returns a regular dict when calling `copy` method on it\"",
+      "body": "Describe the bug\n\nIf I do\n\n```python\nbunch = Bunch (message='hello')\nshould_be_bunch = bunch.copy()\nprint (should_be_bunch.message)\n```\n\nI get a (for me) unexpected error, because `should_be_bunch` is actually a `dict`. This is easily fixable and I can submit a PR if this is of interest.",
+      "created": "2023-12-10T16:55:32Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27930",
+      "queue": false
+    },
+    {
+      "id": 27931,
+      "title": "ENH support for missing values in ExtraTrees",
+      "body": "Describe the workflow you want to enable\n\nInspired  by [link] I think that support for missing values for ExtraTrees regressor and classifier should/could also be provided.",
+      "created": "2023-12-10T21:12:28Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27931",
+      "queue": false
+    },
+    {
+      "id": 27947,
+      "title": "Allowing to group infrequent categories in `HistGradientBoosting`",
+      "body": "Describe the workflow you want to enable\n\n`HistGradientBoostingClassifier` and `HistGradientBoostingRegressor` have built-in support for categorical features and use an `OrdinalEncoder` to encode them. Each feature must have less than `max_bins` (255) categories and if there are more we get a `ValueError`. …",
+      "created": "2023-12-11T16:45:37Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27947",
+      "queue": false
+    },
+    {
+      "id": 27948,
+      "title": "Pairwise distances (single precision) throwing seg fault on AWS c6i.metal instances",
+      "body": "Describe the bug\n\n## Pairwise distances (single precision) throwing seg fault on AWS c6i.metal instances",
+      "created": "2023-12-12T12:42:12Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27948",
+      "queue": false
+    },
+    {
+      "id": 27952,
+      "title": "HistGradientBoosting pickle portability between 64bit and 32bit arch",
+      "body": "Describe the bug\n\nHistGradinetBoosting models use ```np.intp``` to represent the ```feature_idx``` in TreePredictor nodes\n\n[link]\n\nThis seems to cause issues with using pickled HistGradientBoosting models which are trained on a 64 bit environment, in 32 bit environments ( like Pyodide which is where I encountered this …",
+      "created": "2023-12-12T18:13:26Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27952",
+      "queue": false
+    },
+    {
+      "id": 27953,
+      "title": "CalibratedClassifierCV gives a NotFittedError when accessing the underlying XGBoostClassifier feature_importances property",
+      "body": "Describe the bug\n\nI am using CalibratedClassifierCV and XGBoost in a Pipeline and was able to train the model and use it to make predictions, etc. But I cannot access the underlying property of the XGBoost model.",
+      "created": "2023-12-13T00:11:44Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27953",
+      "queue": false
+    },
+    {
+      "id": 27955,
+      "title": "Unable to control warning logs generated by GridSearchCV fit method when setting n_jobs to >1 for parallel processing",
+      "body": "Describe the workflow you want to enable\n\nI am running GridSearchCV with n_jobs set to value which is > 1. The grid search is writing log of convergence and other warnings to the console. I want to control those logs so that I can write them to a logfile instead of spamming console. I tried tweaking with joblib but it …",
+      "created": "2023-12-13T08:36:36Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27955",
+      "queue": false
+    },
+    {
+      "id": 27957,
+      "title": "Standard \"Total Variance\" Scaler",
+      "body": "Desired feature\n\nA preprocessor that removes the mean for each feature, and then scales the total variance of the dataset, rather than the variance of each feature, to 1.",
+      "created": "2023-12-14T10:15:32Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27957",
+      "queue": false
+    },
+    {
+      "id": 27959,
+      "title": "PR: Polynomial Chaos Expansions with no responses???",
+      "body": "Describe the workflow you want to enable\n\n.",
+      "created": "2023-12-14T10:40:25Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27959",
+      "queue": false
+    },
+    {
+      "id": 27964,
+      "title": "Correct scale back for PLS regression coefficients",
+      "body": "Describe the bug\n\nIn `cross_decomposition/_pls.py`, PLS regression coefficients are calculated in class `_PLS` (starts at line 165). In this class, when `scale=True`, data are scaled (on line 265). In that case, the resulting regression coefficients need to be scaled back to the original scale, such that they …",
+      "created": "2023-12-14T20:16:48Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27964",
+      "queue": false
+    },
+    {
+      "id": 27968,
+      "title": "DOC doc build sphinx version link out-dated again",
+      "body": "Describe the issue linked to the documentation\n\nThe link to the sphinx versions for doc build at the end of [*Building the documentation*]([link]) is again out-dated, with sphinx version unpinned in [reference].\n\n![image]([link])\n\n![image]([link])",
+      "created": "2023-12-16T12:05:01Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27968",
+      "queue": false
+    },
+    {
+      "id": 27972,
+      "title": "Is the time complexity of neural network in the doc right?",
+      "body": "Describe the issue linked to the documentation\n\nAre you sure the [time complexity]([link]) is right? Exponential complexity with respect to the number of layers rather than polynomial?\n![image]([link])",
+      "created": "2023-12-17T13:38:20Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27972",
+      "queue": false
+    },
+    {
+      "id": 27973,
+      "title": "Bug in utils/multiclass.py/_ovr_decision_function",
+      "body": "Describe the workflow you want to enable\n\nDear scikit learn developpers,\n\nI think the implementation of `_ovr_decision_function` in utils\n/multiclass.py doesn't work properly when the parameter `confidences` is probability. While as the documentation suggests, it can be a probability .\n\n``` …\n```",
+      "created": "2023-12-17T13:50:59Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27973",
+      "queue": false
+    },
+    {
+      "id": 27977,
+      "title": "Routing metadata to the `response_method` used by a scorer",
+      "body": "Describe the workflow you want to enable\n\nI would like to pass sample properties to the response method (eg `predict`) called by a scorer.\nFor example, the `fairlearn` package has a `ThresholdOptimizer` estimator which needs (in addition to X and y) the `sensitive_features` argument both for fit and predict. …",
+      "created": "2023-12-18T13:07:22Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27977",
+      "queue": false
+    },
+    {
+      "id": 27981,
+      "title": "Nested Cross Validation using cross_validate does not show correct fitted model.",
+      "body": "Describe the bug\n\nHi all,\n\nI am trying to do nested cross validation using for example `GridSearchCV` or `RandomizedSearchCV` together with `cross_validate`.\nWhen using the cross_validate function together with the parameter setting: `return_estimator=True` , the results show the incorrect fitted estimator for each …",
+      "created": "2023-12-19T08:10:39Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27981",
+      "queue": false
+    },
+    {
+      "id": 27982,
+      "title": "Ensure that we have an example in the docstring of each public function or class",
+      "body": "We should make sure that we have a small example for all public functions or classes. Most of the missing examples are linked to functions.\n\nI could list the following classes and functions for which `numpydoc` did not find any example:\n\n- [x] sklearn.base.BaseEstimator\n- [x] sklearn.base.BiclusterMixin …",
+      "created": "2023-12-19T09:19:36Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27982",
+      "queue": false
+    },
+    {
+      "id": 27984,
+      "title": "Question: Expanding the ERA Split Logic",
+      "body": "Hi Jeffery,\n\nI want to experiment by expanding the era splitting criterion and I wonder where the right place to implement that is. \nThe current implementation defines the era wise gain as the mean over all eras\n\n![image]([link]) …",
+      "created": "2023-12-19T12:46:10Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27984",
+      "queue": false
+    },
+    {
+      "id": 27987,
+      "title": "`MinMaxScalar.fit_transform()` Returns Zero When All Elements Are Same",
+      "body": "Describe the bug\n\nWhen using MinMaxScaler.fit_transform() from scikit-learn, if all elements in a column of data are the same, the scaler transforms these elements to zeros. This behavior might not be intuitive or desired in some cases, as users might expect a different treatment for constant columns (e.g., …",
+      "created": "2023-12-19T17:02:25Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27987",
+      "queue": false
+    },
+    {
+      "id": 27988,
+      "title": "Add __get_item__() to ColumnTransformer",
+      "body": "Describe the workflow you want to enable\n\nThis is really an extension to [link] to retrieve state of column transformer components by name like other composite components.",
+      "created": "2023-12-19T17:34:47Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27988",
+      "queue": false
+    },
+    {
+      "id": 27991,
+      "title": "sklearn.mixture.gmm is not reproducible in version 1.3.2 vs 1.2.1",
+      "body": "Describe the bug\n\nCode using sklearn.mixture.gmm with random seed, is not returning the same result when using scikit-learn versions 1.3.2 versus 1.2.1. The reason is that the function gmm.fit() is using, in some cases, the k-means++ algorithm. This algorithm was improved to receive a new sample_weights parameter that …",
+      "created": "2023-12-20T15:05:28Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27991",
+      "queue": false
+    },
+    {
+      "id": 27993,
+      "title": "[RFC] Allow handling of NaNs in multi-task Random Forests",
+      "body": "Describe the workflow you want to enable\n\nCurrently the RFR implementation is only capable of handling dense multi-task problems is there any scope to change the underlying algorithm to handle NaNs as a special case or would this break the API given that it might extend to allowing NaNs in the single class case? …",
+      "created": "2023-12-20T21:14:52Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27993",
+      "queue": false
+    },
+    {
+      "id": 27994,
+      "title": "Consolidation of the naming of `y_pred_proba`, `y_score` vs `probas_pred`",
+      "body": "Describe the issue linked to the documentation\n\nI am trying to leverage the classification metrics that rely on a posterior probability (i.e. P(Y | X=x)). This is commonly named `y_pred_proba` in the sklearn API. \n\nHowever, I noticed a discrepancy in the naming of the argument for this in various metrics. For example: …",
+      "created": "2023-12-21T01:48:22Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27994",
+      "queue": false
+    },
+    {
+      "id": 27996,
+      "title": "Gradient of MLPs",
+      "body": "Here is my gradient implementation for MLPs, and a test case. Would you be interested in a pull request to make this a `BaseMultilayerPerceptron` method?\n\n`gradient.py`:\n```python\n# Authors: Issam H. Laradji <[redacted]>\n#          Andreas Mueller\n#          Jiyuan Qian\n#          Robert Pollak <[redacted]> …\n```",
+      "created": "2023-12-21T15:07:20Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/27996",
+      "queue": false
+    },
+    {
+      "id": 28001,
+      "title": "fail of installation of Scikit-learn in visual studio code.",
+      "body": "Describe the bug\n\nI currently encountered a problem in that I could not install scikit-learn through pip in the terminal. I am currently using Python3 version 3.11.7 and when i tried to use pip to install the scikit-learn, it showed in the terminal that I am having an error.\n\n```shell\nCollecting scikit-learn …\n```",
+      "created": "2023-12-22T00:33:59Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28001",
+      "queue": false
+    },
+    {
+      "id": 28003,
+      "title": "NearestCentroid FutureWarning with cosine metric",
+      "body": "Describe the bug\n\nNearestCentroid class throw a FutureWarning when using `metric='cosine'`.\nActually, the metric is use for two things:\n- inside `.fit()` for the computation of the centroids: \n    - with euclidean: centroids are computed using the mean of features …",
+      "created": "2023-12-22T11:28:50Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28003",
+      "queue": false
+    },
+    {
+      "id": 28004,
+      "title": "CI is broken due to pydantic update to v2.5.3",
+      "body": "Describe the bug\n\nHi,\n\nWe are unable to run the CI.\n\nBefore:\n\n[link]\n\n![image]([link])\n\nNow:\n\n[link]\n\n![image]([link])",
+      "created": "2023-12-22T14:47:10Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28004",
+      "queue": false
+    },
+    {
+      "id": 28026,
+      "title": "ValueError: buffer source array is read-only in check_estimator",
+      "body": "Describe the bug\n\nI am trying to make a scikit-learn estimator `FMClassifier` based on Python wrapper `pyWFM` for C++ library `libFM` (yes :sweat_smile:).\n\n```pytb\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n  File \"[path]\", line 627, in check_estimator\n    check(estimator) …\n```",
+      "created": "2023-12-27T15:18:08Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28026",
+      "queue": false
+    },
+    {
+      "id": 28183,
+      "title": "inspection.permutation_importance: `max_samples` does not work with `sample_weight`",
+      "body": "Describe the bug\n\nIn `inspection.permutation_importance()`, it seems that `sample_weight` is not subsampled via `max_samples` (should be treated as `y`): \n \n[link]",
+      "created": "2024-01-19T13:16:13Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28183",
+      "queue": false
+    },
+    {
+      "id": 28239,
+      "title": "Metadata routing breaks `MultioutputClassifier` with estimator that doesn't support `sample_weight` in fit.",
+      "body": "Describe the bug\n\nWhen combining `MultioutputClassifier` with an estimator that doesn't have sample_weight as metadata in the `fit` method, such as `LinearDiscriminantAnalysis`, it fails to fit.",
+      "created": "2024-01-24T10:38:41Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28239",
+      "queue": false
+    },
+    {
+      "id": 28253,
+      "title": "ridge regression, objective function",
+      "body": "Describe the workflow you want to enable\n\nadd another option to define the objective function in another way. currently, the objective function is defined as ||y - Xw||^2_2 + alpha * ||w||^2_2, but when the number of observations, n, is huge. The l2 penalty plays a tiny role, sometimes the objective function needs to …",
+      "created": "2024-01-25T03:29:48Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28253",
+      "queue": false
+    },
+    {
+      "id": 28254,
+      "title": "DecisionTree does not handle properly missing values in criterion partitioning",
+      "body": "Describe the bug\n\nI tried using `RFECV` with `RandomForestClassifier` in version 1.4.0 on data containing NaNs and got the following error:\n```\nValueError: Input contains NaN.\n``` …",
+      "created": "2024-01-25T05:04:43Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28254",
+      "queue": false
+    },
+    {
+      "id": 28297,
+      "title": "Getting HTTPError: HTTP Error 403: Forbidden when trying to load California Housing dataset",
+      "body": "Describe the bug\n\nWhen trying to load the dataset I get an error.",
+      "created": "2024-01-28T10:51:42Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28297",
+      "queue": false
+    },
+    {
+      "id": 28298,
+      "title": "Trees are doing too many split with missing values",
+      "body": "In the following example:\n\n```python\nimport numpy as np\nimport sklearn\nfrom sklearn.datasets import load_iris\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_iris(as_frame=True, return_X_y=True)\n\nrng = np.random.RandomState(42)\nX_missing = X.copy() …\n```",
+      "created": "2024-01-28T11:59:25Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28298",
+      "queue": false
+    },
+    {
+      "id": 28316,
+      "title": "TreeRegressors with MSE Criterion do not correctly handle missing-values",
+      "body": "Describe the bug\n\nI found this bug when analyzing the PR/issue from [reference] and working on [reference].\n\nEssentially, this bug is only found in `RegressorCriterion` because there one handles additionally the square of the `y` variables encoded in the variable `sq_sum_total`. However, this does not handle correctly …",
+      "created": "2024-01-31T05:10:18Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28316",
+      "queue": false
+    },
+    {
+      "id": 28350,
+      "title": "GridSearchCV with PCA returns `object` masked array",
+      "body": "Describe the bug\n\nI noticed this while looking into [link]\n\nThe dtype of the `components_col` is `object`, which means that the pandas object which is then created is of dtype `object`.",
+      "created": "2024-02-02T08:55:00Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28350",
+      "queue": false
+    },
+    {
+      "id": 28368,
+      "title": "Crash in T-SNE",
+      "body": "Describe the bug\n\nI got a crash using the (external) [hdbscan package]([link]) in some special situation. I [debugged it]([link]) and found out that it happens in the scikit-learn package, specifically its T-SNE implementation. The hdbscan maintainer ([Leland McInnes]([link])!) suggested to report it here. …",
+      "created": "2024-02-05T23:03:32Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28368",
+      "queue": false
+    },
+    {
+      "id": 28575,
+      "title": "GridSearchCV do not weight the score by the size of the fold when providing custom split for CV",
+      "body": "Describe the bug\n\nWhen providing an iterable for the `cv` arguments for GridSearchCV, if the splits have different size (as it can be the case when doing \"leave one group out\") the \"best\" score computed at the end is done as a direct average of the score for each fold, without weighting them by the number of samples …",
+      "created": "2024-03-04T18:48:24Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28575",
+      "queue": false
+    },
+    {
+      "id": 28668,
+      "title": "Automatically move `y` (and `sample_weight`) to the same device and namespace as `X`",
+      "body": "(From [link] by [redacted])\n\nThe proposal/idea is to allow `y` to not be on the same device (and namespace?) as `X` when using Array API inputs. Currently we require/assume that they are on the same device and namespace, it is a requirement. However pipelines can't modify `y` which means it is not possible to move …",
+      "created": "2024-03-20T13:02:03Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28668",
+      "queue": false
+    },
+    {
+      "id": 28714,
+      "title": "\"NameError: name 'functools' is not defined\" running `fit` method for a GridSearchCV class",
+      "body": "Describe the bug\n\nI upgraded scikit-learn to latest version yesterday and rerunning an ElasticNet demo I'm getting a puzzling error message.  This code works without issue in a Jupyter notebook I had saved from months ago. …",
+      "created": "2024-03-28T03:24:14Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28714",
+      "queue": false
+    },
+    {
+      "id": 28732,
+      "title": "Docs say parameter sample_weight of LinearRegression.fit must be array but number is also valid",
+      "body": "Describe the issue linked to the documentation\n\nThe documentation page for the `fit` method of the `LinearRegression` class mentions that the `sample_weight` parameter must be of type `array_like` or `None` ([docs]([link])). However this is not entirely true since we can also pass `float` or `int` for this parameter. …",
+      "created": "2024-03-31T15:54:07Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/28732",
+      "queue": false
+    },
+    {
+      "id": 29337,
+      "title": "BUG: Stable docs intersphinx has a duplicate std:term:y",
+      "body": "When building with intersphinx we get a warning which you can replicate with `intersphinx` directly\n\n```\n$ python -m sphinx.ext.intersphinx [link] | grep \"    y \"\nWARNING:sphinx.sphinx.util.inventory:inventory <> contains multiple definitions for std:term:y …\n```",
+      "created": "2024-06-22T15:40:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/29337",
+      "queue": false
+    },
+    {
+      "id": 30542,
+      "title": "AttributeError: 'super' object has no attribute '__sklearn_tags__'",
+      "body": "Describe the bug\n\n```python\nAttributeError                            Traceback (most recent call last)\n[/usr/local/lib/python3.10/dist-packages/IPython/core/formatters.py]([link]) in __call__(self, obj, include, exclude)\n    968 \n    969             if method is not None: …\n```",
+      "created": "2024-12-26T20:46:53Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30542",
+      "queue": false
+    },
+    {
+      "id": 30921,
+      "title": "Persistent UserWarning about KMeans Memory Leak on Windows Despite Applying Suggested Fixes",
+      "body": "Describe the bug\n\nIssue Description\nWhen running code involving GaussianMixture (or KMeans), a UserWarning about a known memory leak on Windows with MKL is raised, even after implementing the suggested workaround (OMP_NUM_THREADS=1 or 2). The warning persists across multiple environments and configurations, indicating …",
+      "created": "2025-03-01T19:34:29Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30921",
+      "queue": false
+    },
+    {
+      "id": 30924,
+      "title": "KBinsDiscretizer uniform strategy bin assignment wrong due to floating point multiplication",
+      "body": "Describe the bug\n\nKBinsDiscretizer uniform strategy uses numpy.linspace to make bin edges. \n\nnumpy.linspace works out a delta like: delta = (max - min)/num_bins \n\nThen the bin edges are computed: delta * n\n\nThe issue is the floating point multiplication introduces noise in the low bits. …",
+      "created": "2025-03-02T17:35:39Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30924",
+      "queue": false
+    },
+    {
+      "id": 30934,
+      "title": "DOC Missing doc string in tests present in sklearn/linear_model/_glm/tests/test_glm.py",
+      "body": "Describe the issue related to documentation\n\nThe file `sklearn/linear_model/_glm/tests/test_glm.py` has the following tests without any doc string to describe what these functions aim to test.\n\n- test_glm_wrong_y_range\n- test_warm_start\n- test_tags\n- test_linalg_warning_with_newton_solver",
+      "created": "2025-03-03T13:44:51Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30934",
+      "queue": false
+    },
+    {
+      "id": 30935,
+      "title": "The default token pattern in CountVectorizer breaks Indic sentences into non-sensical tokens",
+      "body": "Describe the bug\n\nThe default `token_pattern` in `CountVectorizer` is `r\"(?u)\\b\\w\\w+\\b\"` which tokenizes Indic texts in a wrong way - breaks whitespace tokenized words into multiple chunks and even omits several valid characters. The resulting vocabulary doesn't make any sense !\n\nIs this the expected behaviour? …",
+      "created": "2025-03-03T13:55:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30935",
+      "queue": false
+    },
+    {
+      "id": 30936,
+      "title": "SelectFromModel does not work when ElasticNetCV has multiple l1 ratios",
+      "body": "Describe the bug\n\nUsing `SelectFromModel` with the automatic `ElasticNetCV` does not work if the `l1_ratio` is estimated from the data, i.e., if the user provides a list of floats.",
+      "created": "2025-03-04T09:09:30Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30936",
+      "queue": false
+    },
+    {
+      "id": 30937,
+      "title": "Pipeline score asks to explicitly request sample_weight",
+      "body": "Describe the bug\n\nWhen using `Pipeline` with metadata routing enabled,  an error is thrown unless we explicitly request `sample_weight` for the `score` method (see example below). But `Pipeline` is just a router (for both the `fit` and `score` methods) and not a consumer of `sample_weight`, so in principle it should …",
+      "created": "2025-03-04T09:44:58Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30937",
+      "queue": false
+    },
+    {
+      "id": 30938,
+      "title": "Partial dependence broken in sklearn 1.6.1 when grid has only two values",
+      "body": "Describe the bug\n\nWhen our input feature has two possible values (and that the grid built in that function hence has two values), partial_dependence will raise an error `ValueError: cannot reshape array of size 1 into shape (2)` …",
+      "created": "2025-03-04T09:53:23Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30938",
+      "queue": false
+    },
+    {
+      "id": 30941,
+      "title": "RANSAC randomly raises UndefinedMetricWarning",
+      "body": "RANSAC randomly raises undefined R2 warning for non-default `min_samples` (say 0.1) even if X is sufficiently large.\n\n```\nUndefinedMetricWarning: R^2 score is not well-defined with less than two samples. warnings.warn(msg, UndefinedMetricWarning)\n``` …",
+      "created": "2025-03-04T17:52:14Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30941",
+      "queue": false
+    },
+    {
+      "id": 30950,
+      "title": "Potential Problem in the Computation of Adjusted Mutual Info Score",
+      "body": "Describe the bug\n\nIt seems to me that for clusters of size 2 and 4, the AMI yields unexpected results of 0 instead of 1, if all items belong to different clusters.",
+      "created": "2025-03-06T09:01:58Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30950",
+      "queue": false
+    },
+    {
+      "id": 30952,
+      "title": "Improve TargetEncoder predict time for single rows and many categories",
+      "body": "As reported [here]([link]), `TargetEncoder.transform` is optimized for large `n_samples`. But in deployment mode, it might be single rows that matter. Combined with high cardinality of the categories, `transform` can be slow, but has room for improvement.",
+      "created": "2025-03-06T21:57:03Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30952",
+      "queue": false
+    },
+    {
+      "id": 30954,
+      "title": "QDA is not reproducible",
+      "body": "Describe the bug\n\nWe are running QDA with default hyperparameters on the same dataset, on 2 different machines (linux). We find that the results change significantly when ran on a different machine. For more details, please see this Gist:\n[[link]]([link])",
+      "created": "2025-03-07T13:37:38Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30954",
+      "queue": false
+    },
+    {
+      "id": 30957,
+      "title": "Docs duplication between attributes and properties",
+      "body": "Describe the issue linked to the documentation\n\nDocs for some classes mention some fitted-model attributes twice: first as 'attribute', then as 'property'.\n\nFor example, class SVC here:\n[link]\n\nShows `coef_` first under 'Attributes':\n![Image]([link])\n\nAnd then shows it again as a property:\n![Image]([link]) …",
+      "created": "2025-03-07T19:57:35Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30957",
+      "queue": false
+    },
+    {
+      "id": 30958,
+      "title": "Request: base class with HTML repr but without being an 'Estimator'",
+      "body": "Describe the workflow you want to enable\n\nCreating third-party packages that offer objects that are meant to be passed to estimators, but which aren't estimators themselves.",
+      "created": "2025-03-07T20:02:51Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30958",
+      "queue": false
+    },
+    {
+      "id": 30969,
+      "title": "KNN tie breakers changing based on the subset of the train",
+      "body": "Describe the bug\n\nAccording to [link]\n\n**Regarding the Nearest Neighbors algorithms, if two neighbors k  and k+1\n have identical distances but different labels, the result will depend on the ordering of the training data.** …",
+      "created": "2025-03-10T14:20:52Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30969",
+      "queue": false
+    },
+    {
+      "id": 30970,
+      "title": "Allow for multiclass cost matrix in FixedThresholdClassifier and TunedThresholdClassifierCV",
+      "body": "Describe the workflow you want to enable\n\nWith [reference], we got `FixedThresholdClassifier` and `TunedThresholdClassifierCV` but only for binary classification. The next logical step would be to extend it to the multiclass setup.",
+      "created": "2025-03-10T15:44:30Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30970",
+      "queue": false
+    },
+    {
+      "id": 30972,
+      "title": "auto clusters selection of n_clusters with elbow method",
+      "body": "Describe the workflow you want to enable\n\nIn, sklearn.cluster the KMeans algorithm.\nthe feature suggestion is to add the elbow method cluster selection\nwith n_cluster=\"auto\"\n\ncalculates the best no of cluster based on mse \nadd trains the models based on the return output of auto_cluster_selection() …",
+      "created": "2025-03-11T06:01:13Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30972",
+      "queue": false
+    },
+    {
+      "id": 30973,
+      "title": "Support for PPC64LE in Scikit-Learn CI",
+      "body": "**Proposed new feature or change:**\n\nHi Team,\n\nWe would like to upstream support for the Power (PPC64LE) architecture in scikit-learn by adding a new CI job in wheels.yml. This will enable continuous integration (CI) support for PPC64LE using a GitHub Actions self-hosted runner.\n\n**What We've Done So Far** …",
+      "created": "2025-03-11T06:04:34Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30973",
+      "queue": false
+    },
+    {
+      "id": 30984,
+      "title": "The estimators_ attribute can no longer be accessed for the AdaBoostClassifier class",
+      "body": "Describe the bug\n\nThe [documentation of the AdaBoostClassifier]([link]) reads that there is a `estimators_` attribute. However, if I try to access this attribute, I get the error\n\n> AttributeError: 'AdaBoostClassifier' object has no attribute 'estimators_'",
+      "created": "2025-03-12T15:38:43Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30984",
+      "queue": false
+    },
+    {
+      "id": 30986,
+      "title": "enh: support aggregation/bagging functions other than mean",
+      "body": "Describe the workflow you want to enable\n\nCurrently KNNRegressor, BaggingRegressor and ForestRegressor only support mean\n\n[link]\n\n[link]\n\n[link]",
+      "created": "2025-03-13T02:57:27Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30986",
+      "queue": false
+    },
+    {
+      "id": 30988,
+      "title": "Make the halving searches scoring parameter also accept single value containers",
+      "body": "Currently, the HalvingRandomSearchCV and the HalvingGridSearchCV support only a single scoring metric. Because of that, only a single string or callable is accepted as scoring parameter. …",
+      "created": "2025-03-13T13:01:17Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30988",
+      "queue": false
+    },
+    {
+      "id": 30991,
+      "title": "Halving searches crash when using a PredefinedSplit as cv",
+      "body": "Describe the bug\n\nIn some cases, it might be necessary to use a predefined split with an explicit training and testing set instead of cross-validation (for example if the data has a specific distribution of properties that should be the same in a training and testing set). …",
+      "created": "2025-03-13T15:16:26Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/30991",
+      "queue": false
+    },
+    {
+      "id": 31859,
+      "title": "Intercepts of Newton-Cholesky logistic regression get corrupted when warm starting",
+      "body": "Describe the bug\n\nWhen using multinomial logistic regression with warm starts from a previous iteration, the final coefficients in the model are correct, but the intercepts somehow get filled with incorrect numbers somewhere. …",
+      "created": "2025-07-31T11:26:16Z",
+      "url": "https://github.com/scikit-learn/scikit-learn/issues/31859",
+      "queue": false
+    }
+  ],
+  "pairs": [
+    {
+      "query": 29491,
+      "target": 29337,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/29491#issuecomment-2228320007"
+    },
+    {
+      "query": 32072,
+      "target": 31859,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/32072#issuecomment-3245388220"
+    },
+    {
+      "query": 28178,
+      "target": 15389,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/28178#issuecomment-3131850005"
+    },
+    {
+      "query": 30852,
+      "target": 7574,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/30852#issuecomment-2710450321"
+    },
+    {
+      "query": 30624,
+      "target": 20634,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/30624#issuecomment-2598815949"
+    },
+    {
+      "query": 30655,
+      "target": 30542,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/30655#issuecomment-2597058829"
+    },
+    {
+      "query": 29248,
+      "target": 22914,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/29248#issuecomment-2168173229"
+    },
+    {
+      "query": 30072,
+      "target": 7574,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/30072#issuecomment-2413142860"
+    },
+    {
+      "query": 29061,
+      "target": 21391,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/29061#issuecomment-2122073573"
+    },
+    {
+      "query": 29604,
+      "target": 8889,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/29604#issuecomment-2264845013"
+    },
+    {
+      "query": 29271,
+      "target": 28297,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/29271#issuecomment-2170957583"
+    },
+    {
+      "query": 29127,
+      "target": 28368,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/29127#issuecomment-2134733410"
+    },
+    {
+      "query": 28887,
+      "target": 27931,
+      "evidence": "https://github.com/scikit-learn/scikit-learn/issues/28887#issuecomment-2077303666"
+    }
+  ]
+}

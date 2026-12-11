@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+runtime/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+*.gguf
+.venv/
+data/.cache/
+data/seed.refresh.json
